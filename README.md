@@ -14,22 +14,77 @@ This project is a derivative work based on `aydencharles/onionHEN` and is fully 
 
 LiteHEN ships as a PS5 ELF payload. **Supported firmware: up to 14.42.** On a compatible, already-exploited PS5, send `LiteHEN.elf` to your ELF payload loader (port `9021`). Grab the prebuilt ELF from the **Releases** page, or build it from source with the scripts in `scripts/`. You can also set LiteHEN to load automatically on boot with a payload auto-loader such as **Payload Manager**.
 
+> **Loading note:** when launching via **Payload Manager**, loading can fail if you do anything else while it runs. Tap `LiteHEN.elf` and do nothing (for example, don't open Settings) until the process finishes. For a reliable launch, set it in Payload Manager's **Autoloader**.
+
 ---
 
 ## ✨ Functionality
 
 LiteHEN injects a toolbox into the PS5 system UI (SceShellUI) that provides:
 
-* **Cheats** — apply and manage in-game cheats, with sync of the community cheat collection.
+* **Cheats** — apply and manage in-game cheats, with sync of the community cheat collection; an in-game button combo opens the cheat menu (default Share; configurable: Off, R3+L3, L2+△, Long Options, Long Share, Share).
 * **PKG installer** — install packages directly from the toolbox.
-* **SPRX plugin loader** — load `.sprx` plugins into the system.
-* **In-game FPS / V-sync overlay** — on-screen frame-rate counter sampled from the `/dev/dce` scanout.
-* **Fan control** — set a custom fan temperature threshold.
 * **User payload injection** — send ELF payloads from the toolbox (merged into the PKG menu).
+* **SPRX plugin loader** — load `.sprx` plugins into the system.
 * **Save manager** — export game saves to USB and import save zips back into a chosen profile, re-pointing ownership to the destination account.
+* **Fan control** — set a custom fan temperature threshold (active by default at 74 °C, editable).
+* **In-game overlay** — on-screen CPU/GPU temperatures (on by default, top-left), with optional FPS and fan speed; position configurable.
+* **License activation** — activate the offline video-codec licenses for disc movies (MPEG-2, VC-1, HEVC, HEVC software decoder).
+* **Offline account activation** — unlock local PSN account activation.
+* **Show Title ID** — display each game's Title ID (on by default).
+* **Remote Play** — remote play configuration.
+* **UI language** — System, English, Français, Deutsch, Italiano, Español.
+* **NP environment** — switch the PlayStation Network environment (e.g. `np`, `sp-int`).
 * **Rest Mode resilience** — the daemon re-injects the toolbox and re-binds its listeners automatically after the console wakes from standby.
 
 Many of these are inherited from OnionHEN; see `CREDITS.md` for attribution.
+
+---
+
+## 📂 File paths (examples)
+
+**Cheats** (supported formats: `mc4`, `json`, `shn`, `shnext`)
+`LiteHEN/cheats/PPSA01234_01.001.001.json`
+
+**XML / patch**
+`LiteHEN/cheats/PPSA01234_01.001.001.xml`
+
+When there is more than one cheat or XML file for the same game and version, append `_00000000` to the name, before the extension:
+`PPSA01234_01.001.001_00000000.json`
+`PPSA01234_01.001.001_00000000.xml`
+
+**Payloads**
+`LiteHEN/payloads/name.elf`
+
+**Plugins**
+`LiteHEN/plugins/name.plugin`
+
+**PRX / SPRX modules**
+`LiteHEN/sprx/name.prx`
+`LiteHEN/sprx/name.sprx`
+
+> ⚠️ PRX/SPRX modules must be compatible with the running game, otherwise they will cause a Kernel Panic (KP).
+
+---
+
+## 💾 Saves — export / import
+
+**Export saves to USB**
+
+> ⚠️ Requirement: use an **exFAT**-formatted USB drive and plug it into a PS5 port before you start.
+
+1. Open LiteHEN on the PS5 and go to **Import/Export Saves → Export**.
+2. Select the game to export.
+3. Wait for it to finish: an archive is created in the **root** of the drive — `PPSA12345.zip`.
+
+**Import saves from USB**
+
+> ⚠️ Important: before importing, launch the game on the PS5 at least once and create a save.
+
+1. Put the save `.zip` in the root of the USB drive — `PPSA12345.zip`.
+2. Plug the USB into the PS5, open LiteHEN and go to **Import/Export Saves → Import**.
+3. Select the game's code and confirm which account to import it to.
+4. On success it shows "Imported".
 
 ---
 
