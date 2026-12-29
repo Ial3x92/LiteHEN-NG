@@ -1,9 +1,15 @@
 /* Copyright (C) 2025 OnionHEN / LightningMods
  * Modifications (C) 2026 LiteHEN / Ial3x92:
- * added a settle gate on the recovery path (kShellSettleMs) — after the sprx
- * gate, require SceShellUI to survive a short stability window (no newer
- * exec, still alive) before re-injecting. Injecting into a still-churning
- * shell was a kernel-panic source; the gate removes it.
+ * - Settle gate on the recovery path (kShellSettleMs): after the sprx gate,
+ *   require SceShellUI to survive a short stability window (no newer exec,
+ *   still alive) before re-injecting. Injecting into a still-churning shell
+ *   was a kernel-panic source.
+ * - Reactive waits: the sprx and settle polls abort immediately when the
+ *   target pid dies or a newer exec supersedes them, instead of stalling the
+ *   full timeout.
+ * - Retry hand-off: if the first immediate inject fails it is passed to the
+ *   rest worker (retry + settle) instead of giving up, so the toolbox comes
+ *   back once the shell is calm.
  *
  * Toolbox injection for explicit commands and SceShellUI lifecycle recovery.
  */

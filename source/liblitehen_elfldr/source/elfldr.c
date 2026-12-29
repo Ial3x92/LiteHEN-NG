@@ -8,6 +8,11 @@
    kernel panic. rfork homebrew children are still cleaned up by
    elfldr_spawn's own kill(). Pairs with pt.c's register restore (fix B).
 
+   LiteHEN FW 14.x support: two-breakpoint spawn — the eboot entry is caught
+   with a NOTE_EXEC/NOTE_EXIT kevent + WIFSTOPPED, then (entry + main_offset)
+   is hit, with main_offset selected at runtime (58, or 63 on FW 14.00+).
+   See elfldr_spawn below.
+
 This program is free software; you can redistribute it and/or modify it
 under the terms of the GNU General Public License as published by the
 Free Software Foundation; either version 3, or (at your option) any

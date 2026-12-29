@@ -1,3 +1,6 @@
+/* Kernel offset table.
+ * LiteHEN addition: FW 14.00-14.42 kernel offsets (SDK v0.50) and the 13.x+
+ * qa_flags / utoken_flags delta fix. */
 extern "C"
 {
 #include <litehen/log.h>
