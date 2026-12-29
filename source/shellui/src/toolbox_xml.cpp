@@ -1,7 +1,9 @@
-/* Copyright (C) 2025 OnionHEN / LightningMods
+/* Copyright (C) 2025 etaHEN / LightningMods
  * Modifications (C) 2026 LiteHEN / Ial3x92
  *
- * Extracted from mono_utils.cpp for module locality.
+ * The SceShellUI toolbox XML (the settings-page definitions) was imported
+ * from etaHEN (LightningMods) and re-adapted for LiteHEN; inherited here via
+ * onionHEN. Extracted from mono_utils.cpp for module locality.
  * Dynamic settings pages are built via ps5ui::Page (fluent XML builder).
  */
 
