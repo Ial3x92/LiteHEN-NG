@@ -12,7 +12,7 @@ This project is a derivative work based on `aydencharles/onionHEN` and is fully 
 
 ## 📦 Installation
 
-LiteHEN ships as a PS5 ELF payload. **Supported firmware: up to 14.42.** On a compatible, already-exploited PS5, send `LiteHEN.elf` to your ELF payload loader (port `9021`). Grab the prebuilt ELF from the **Releases** page, or build it from source with the scripts in `scripts/`. You can also set LiteHEN to load automatically on boot with a payload auto-loader such as **ps5-payload-manager**.
+LiteHEN ships as a PS5 ELF payload. **Supported firmware: up to 14.42.** On a compatible, already-exploited PS5, send `LiteHEN.elf` to your ELF payload loader (port `9021`). Grab the prebuilt ELF from the **Releases** page, or build it from source with the scripts in `scripts/`. You can also set LiteHEN to load automatically on boot with a payload auto-loader such as **Payload Manager**.
 
 ---
 
