@@ -21,7 +21,10 @@
  * (for import) the general approach to re-ownership and db registration
  * are adapted from ps5upload (github.com/phantomptr/ps5upload,
  * GPL-3.0-or-later) save_owner.c / runtime.c by phantomptr, reworked to
- * LiteHEN's own conventions.
+ * LiteHEN's own conventions. The save export/import feature itself -- the
+ * in-toolbox workflow of backing a save up to USB and importing a save zip
+ * re-signed to a chosen local profile -- is LiteHEN's own idea, built on top
+ * of that ps5upload resign primitive.
  */
 #pragma once
 

@@ -70,10 +70,11 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 * **HEN-Cheats-Collection** — TeeKay87; the community cheat collection downloaded by the built-in cheat sync
 * **PHU Games Tools** — ArkSama; the in-game FPS counter follows PHU Games Tools skip-hook sampling (/dev/dce scanout and DMAP reads of libSceAgcDriver)
 * **nexHEN** — ItsJokerZz; the inject / Rest-Mode **settle gate** (shell-stability wait before injection) follows nexHEN's settle (`shell_settled()` / `entry_settle`); game-close behavior (`KillAppWithReason_Hook` in `prx_overlay.cpp`) was checked against nexHEN's `app_exit()`, which also does a bare kill with no SPRX unload step first
-* **ps5upload** — phantomptr (GPL-3.0-or-later); LiteHEN's save-resign (ownership re-pointing in the Save manager) is **adapted from** its `save_owner.c`
+* **ps5upload** — phantomptr (GPL-3.0-or-later); the Save manager export/import feature is LiteHEN's own idea, but its **save-resign** (ownership re-pointing) is **adapted from** ps5upload's `save_owner.c`
 * **garlic-worker** — earthonion (`git.etawen.dev/earthonion/garlic-worker`, GPL); runs the same save-ownership mechanism in production, cross-checked for LiteHEN's Save manager
 * **AniketosHEN** — GPLv3; LiteHEN's ELF loader and ptrace path (`liblitehen_elfldr`: `elfldr.c`, `pt.c` register-restore) adapt techniques from it
 * **PkgPathFinder** — seregonwar (GPLv3); its FW 13.60 static analysis (PKG MetaInfo/PlayGoInfo ABI, loaded-module lookup, shellui-path-first retry) informs LiteHEN's background PKG installer
+* **Plugin system & SPRX loader** — the **plugin system** is inherited from **etaHEN** (LightningMods); the **SPRX `.sprx` loader** is inherited from **onionHEN** (aydencharles, `libonion_sprx`). LiteHEN's own work on top is the toolbox plugin management/integration and the game-close no-unload KP fix (`sprx_plugin_manager.cpp`, `prx_overlay.cpp`)
 
 ### Used or embedded
 * **PS5 Payload SDK** — John Törnblom; Prospero toolchain and headers, and the vendored `pt.c`/`elfldr.c` ptrace/ELF-loading code this project builds its SPRX loader and injection on
