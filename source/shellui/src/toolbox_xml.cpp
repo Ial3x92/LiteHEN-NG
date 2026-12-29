@@ -817,7 +817,7 @@ void append_toolbox_about_group(ps5ui::Group& g) {
    .label("id_credits_r2", "Sleirsgoevy - Itsplk - TeeKay87 - ArkSama - Drakmor - Astrelsky", ps5ui::Style::Center)
    .label("id_credits_r3", "Buzzer-re - CJSON - Miniz - Sharks - Nino19 - Piscariello - Redfox", ps5ui::Style::Center)
    .label("id_credits_r4", "ItsJokerZz - John Tornblom - Nguyen Anh Quynh", ps5ui::Style::Center)
-   .label("id_credits_r5", "phantomptr - earthonion - seregonwar - AniketosHEN", ps5ui::Style::Center);
+   .label("id_credits_r5", "phantomptr - earthonion - seregonwar - AlexZero - Andriushka.exe", ps5ui::Style::Center);
 }
 
 } // namespace

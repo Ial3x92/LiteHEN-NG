@@ -35,7 +35,7 @@ LiteHEN — Ial3x92                                          (this project)
 - **Ben Hoyt** and **Vyacheslav Patkov** — the `inih` INI parser (third_party).
 - **Steve Reid** — public-domain SHA-1 core used in libNidResolver.
 - **phantomptr** (ps5upload) and **earthonion** (garlic-worker) — both GPL; the **Save manager** export/import workflow is LiteHEN's own idea, but the underlying **save-resign** (ownership re-pointing) is **adapted from** ps5upload's `save_owner.c`, cross-checked against garlic-worker and reworked to LiteHEN's own conventions.
-- **AniketosHEN** (GPLv3) — ELF-loading and ptrace register-restore techniques adapted into LiteHEN's `liblitehen_elfldr`.
+- **AniketosHEN** — AlexZero and Andriushka.exe (GPLv3); ELF-loading and ptrace register-restore techniques adapted into LiteHEN's `liblitehen_elfldr`.
 - **seregonwar** (PkgPathFinder, GPLv3) — FW 13.60 PKG-install ABI analysis (MetaInfo/PlayGoInfo, loaded-module lookup, retry order) used by LiteHEN's background PKG installer.
 - **Plugins vs. SPRX loader** — the **plugin system** is inherited from **etaHEN** (LightningMods); the **SPRX `.sprx` loader** is inherited from **onionHEN** (aydencharles, `libonion_sprx`). LiteHEN's own contribution on top is the toolbox plugin management/integration and the game-close no-unload KP fix (`sprx_plugin_manager.cpp`, `prx_overlay.cpp`).
 - **Toolbox XML (SceShellUI settings pages)** — imported from **etaHEN** (LightningMods) and re-adapted for LiteHEN, inherited here via onionHEN (`toolbox_xml.cpp`).
