@@ -1,6 +1,13 @@
 /* Copyright (C) 2024 John Törnblom
    Copyright (C) 2026 LiteHEN contributors
 
+   LiteHEN modification — fix A (non-destructive inject failure; approach
+   adapted from AniketosHEN, GPLv3): when injection into SceShellUI fails,
+   pt_detach(pid, 0) instead of SIGKILL. SceShellUI stays alive (briefly
+   without the toolbox) and the daemon retries, instead of a black screen /
+   kernel panic. rfork homebrew children are still cleaned up by
+   elfldr_spawn's own kill(). Pairs with pt.c's register restore (fix B).
+
 This program is free software; you can redistribute it and/or modify it
 under the terms of the GNU General Public License as published by the
 Free Software Foundation; either version 3, or (at your option) any

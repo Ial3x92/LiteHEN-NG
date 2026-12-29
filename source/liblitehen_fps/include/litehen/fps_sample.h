@@ -1,4 +1,5 @@
-/* Copyright (C) 2026 LiteHEN / LightningMods
+/* Copyright (C) 2026 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Seqlock record published by the daemon FPS sampler and read by ShellUI.
  * Header-only: ShellUI must not link liblitehen_fps (no DMAP / ioctl).

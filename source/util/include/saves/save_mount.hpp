@@ -17,13 +17,12 @@
  * The mount/unmount calls below (libSceFsInternalForVsh's
  * sceFsMountSaveData/sceFsUmountSaveData, the image's unsealed 32-byte key
  * read from a fixed offset through /dev/pfsmgr) are the save filesystem's
- * own ABI, confirmed by reading ps5upload (github.com/phantomptr/ps5upload,
- * GPL-3.0-or-later) and a local, never-merged LiteHEN branch that had
- * earlier explored the same approach; no code from either is reproduced
- * here -- this is an independent implementation, structured around
- * LiteHEN's own logging and a single always-sequential mount/copy/unmount
- * flow (one image open at a time) rather than either project's own state
- * machine.
+ * own ABI, drawn from ps5upload (github.com/phantomptr/ps5upload,
+ * GPL-3.0-or-later) by phantomptr and a local, never-merged LiteHEN branch
+ * that had earlier explored the same approach; reworked to LiteHEN's
+ * conventions, structured around LiteHEN's own logging and a single
+ * always-sequential mount/copy/unmount flow (one image open at a time)
+ * rather than either project's own state machine.
  *
  * Confirmed working on real hardware (PPSA03845, PPSA02225): the mounted
  * resign completes and the resulting save loads correctly in-game under the

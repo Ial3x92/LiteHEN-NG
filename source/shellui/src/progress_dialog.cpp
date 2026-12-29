@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Firmware 11.6 progress pages use a Legacy Settings <user_custom> placeholder.
  * Its real PUI.UI3 Panel is appended to the ListPanelItem created for that

@@ -16,19 +16,17 @@
  * The protected block is read/written through the console's own save
  * filesystem control device, the same one the Saved Data app and "back up
  * console data to USB" use internally; this file does not touch kernel
- * memory directly. The general approach (which device, which ioctl numbers,
- * which 8-byte magic header the kernel itself defines for that block, and
- * that re-pointing ACCOUNT_ID/USER_ID is how a genuine account change is
- * done) was confirmed by reading ps5upload (github.com/phantomptr/ps5upload,
- * GPL-3.0-or-later) save_owner.c, and cross-checked against garlic-worker
- * (git.etawen.dev/earthonion/garlic-worker, GPL) which runs this exact
- * mechanism in production on jailbroken consoles -- in particular the
- * control-device candidate list and the fixed 0x8000-byte blob size the
- * ioctl expects (a smaller buffer isn't accepted with less room, it simply
- * isn't recognised). No code from either project is reproduced here, this
- * is an independent implementation against LiteHEN's own conventions
- * (litehen::ucred's set_proc_authid() in place of either project's own
- * authid-swap helper, LiteHEN's logging, LiteHEN's bounds-checking style
+ * memory directly. This save-resign (re-pointing ACCOUNT_ID/USER_ID to make a
+ * save from another account/console valid on this one) is adapted from
+ * ps5upload (github.com/phantomptr/ps5upload, GPL-3.0-or-later) save_owner.c
+ * by phantomptr: same approach and structure (param_pass / rd32 / wr32, the
+ * 8-byte "PS5PARAM" magic, the control-device candidate list and the fixed
+ * 0x8000-byte blob size the ioctl expects -- a smaller buffer isn't accepted
+ * with less room, it simply isn't recognised), and cross-checked against
+ * garlic-worker (git.etawen.dev/earthonion/garlic-worker, GPL) which runs the
+ * same mechanism in production on jailbroken consoles. Reworked in C++ to
+ * LiteHEN's own conventions (litehen::ucred's set_proc_authid() in place of
+ * ps5upload's authid-swap helper, LiteHEN's logging and bounds-checking style
  * for the SFO entry table).
  */
 #pragma once

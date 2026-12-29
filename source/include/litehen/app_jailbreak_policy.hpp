@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Title-ID policy for the sandbox-file app-jailbreak protocol.
  */

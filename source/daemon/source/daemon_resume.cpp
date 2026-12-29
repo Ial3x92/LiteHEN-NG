@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Process-wide resume coordination.  The system-state event flag is the
  * resume source; service recovery and ShellUI reconciliation remain owned by

@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * PKG install via libSceAppInstUtil.sprx, called directly from ShellUI.
  * Adapted from OnionHEN (GPL-3.0-or-later), the project LiteHEN derives from.

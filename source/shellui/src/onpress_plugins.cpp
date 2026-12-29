@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods - OnPress built-in plugins */
+/* Copyright (C) 2025 OnionHEN / LightningMods - OnPress built-in plugins */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 
 #include "onpress.hpp"
 #include <cstdlib>

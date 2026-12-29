@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — OnPress network domain */
+/* Copyright (C) 2025 OnionHEN / LightningMods — OnPress network domain */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 #include "account_activator.h"
 #include <string>
 #include <cstdlib>

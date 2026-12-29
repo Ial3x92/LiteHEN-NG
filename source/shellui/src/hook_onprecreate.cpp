@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  * Extracted from hook_functions.cpp — hook_onprecreate
  *
  * Value binding is table-driven via resolve_toolbox_control_value → set_Value

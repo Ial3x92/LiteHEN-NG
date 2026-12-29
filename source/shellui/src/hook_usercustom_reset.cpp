@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Legacy Settings passes the actual UI3 ListPanelItem to
  * UserCustomElementUI.Reset. Sony later stores that same Widget in

@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — OnPress payload apps */
+/* Copyright (C) 2025 OnionHEN / LightningMods — OnPress payload apps */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 #include "onpress.hpp"
 
 static OnPressResult prefix_id_pl_loader(OnPressContext &ctx) {

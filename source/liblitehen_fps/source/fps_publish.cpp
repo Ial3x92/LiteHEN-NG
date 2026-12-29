@@ -1,4 +1,5 @@
-/* Copyright (C) 2026 LiteHEN / LightningMods */
+/* Copyright (C) 2026 OnionHEN / LightningMods */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 #include <litehen/fps_publish.hpp>
 
 #include <litehen/log.h>

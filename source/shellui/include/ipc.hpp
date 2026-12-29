@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * ShellUI IPC client entry — no HookedFuncs (true compile seam).
  * Call sites that need UI types/hooks include hooked_funcs.hpp separately.

@@ -1,4 +1,9 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92:
+ * added a settle gate on the recovery path (kShellSettleMs) — after the sprx
+ * gate, require SceShellUI to survive a short stability window (no newer
+ * exec, still alive) before re-injecting. Injecting into a still-churning
+ * shell was a kernel-panic source; the gate removes it.
  *
  * Toolbox injection for explicit commands and SceShellUI lifecycle recovery.
  */

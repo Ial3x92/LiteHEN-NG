@@ -1,4 +1,5 @@
-/* Copyright (C) 2026 LiteHEN / LightningMods
+/* Copyright (C) 2026 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Tier 1A: /dev/dce scanout counter (V-sync capped).
  * Follows PHU Games Tools by ArkSama (https://github.com/ArkSama).

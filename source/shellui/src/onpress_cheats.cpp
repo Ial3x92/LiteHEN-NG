@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — OnPress cheats domain */
+/* Copyright (C) 2025 OnionHEN / LightningMods — OnPress cheats domain */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 #include "onpress.hpp"
 #include <string>
 #include "shellui_state.hpp"

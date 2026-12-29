@@ -3,6 +3,12 @@
  * Derived from onionHEN libonion_sprx — original copyright:
  *   Copyright (C) 2026 OnionHEN / LightningMods
  *
+ * LiteHEN modification: on game close the SPRX is intentionally NOT unloaded
+ * before the process is killed — onionHEN's unload-then-kill unmapped a
+ * module's code out from under a still-running thread, causing an
+ * intermittent kernel panic / crash on exit (see unload_all_for_pid here and
+ * the game-close hook in prx_overlay.cpp).
+ *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by the
  * Free Software Foundation; either version 3, or (at your option) any

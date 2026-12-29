@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Payload ELF load helpers (PID files + elfldr socket).
  * LiteHEN only supports bare .elf payloads (no .plugin packages).

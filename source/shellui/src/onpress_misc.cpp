@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — OnPress misc (kstuff, account, credits) */
+/* Copyright (C) 2025 OnionHEN / LightningMods — OnPress misc (kstuff, account, credits) */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 #include "onpress.hpp"
 #include "account_activator.h"
 #include "progress_dialog.hpp"

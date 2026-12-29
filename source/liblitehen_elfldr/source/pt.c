@@ -1,4 +1,10 @@
 /* Copyright (C) 2024 John Törnblom
+   Copyright (C) 2026 LiteHEN contributors
+
+   LiteHEN modification — fix B (approach adapted from AniketosHEN, GPLv3):
+   on single-step timeout/failure, pt_call/pt_syscall restore the target's
+   registers (pt_restore_regs_fail) before returning, so SceShellUI resumes
+   from its original registers. This is what makes fix A (elfldr.c) safe.
 
 This program is free software; you can redistribute it and/or modify it
 under the terms of the GNU General Public License as published by the

@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — OnPress overlay domain */
+/* Copyright (C) 2025 OnionHEN / LightningMods — OnPress overlay domain */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 #include "onpress.hpp"
 #include <cstdlib>
 #include <cstdlib>

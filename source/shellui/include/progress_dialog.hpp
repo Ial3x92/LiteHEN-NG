@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Cheat-download progress page backed by a Legacy Settings user_custom Panel.
  * The worker thread only polls IPC. UI3 widget creation and updates stay on the

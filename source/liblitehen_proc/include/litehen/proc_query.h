@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Portable process lookup (sysctl allproc) shared by util / daemon / shellui /
  * bootstrapper. Complements the kernel allproc helpers in litehen/proc.h.

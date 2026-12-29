@@ -1,4 +1,5 @@
-/* Copyright (C) 2026 LiteHEN / LightningMods
+/* Copyright (C) 2026 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Skip-hook FPS sampler. Does not inject the game and does not load an SPRX.
  * Reads /dev/dce + DMAP of the game's already-loaded libSceAgcDriver.sprx.

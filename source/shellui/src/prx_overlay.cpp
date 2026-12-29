@@ -1,4 +1,11 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — P0 split. */
+/* Copyright (C) 2025 OnionHEN / LightningMods — P0 split. */
+/* Modifications (C) 2026 LiteHEN / Ial3x92:
+ * game close no longer unloads the SPRX before killing the still-running
+ * process. onionHEN's unload-then-kill unmapped a module's code out from
+ * under a thread still executing inside it, causing an intermittent kernel
+ * panic / crash on exit; LiteHEN tears the whole address space down at once
+ * instead (bare kill, no SPRX unload first). See the comment on the game-
+ * close hook below. */
 
 
 #include "hooked_funcs.hpp"

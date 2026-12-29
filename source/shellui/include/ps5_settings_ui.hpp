@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods
+/* Copyright (C) 2025 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Fluent builder for PS5 Debug Settings (system_settings) XML.
  * Business code describes widgets; build() returns the full document string.

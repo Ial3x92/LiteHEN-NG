@@ -19,9 +19,9 @@
  *
  * The real path layout, the "a raw image copy is a valid backup" fact, and
  * (for import) the general approach to re-ownership and db registration
- * were confirmed by reading ps5upload (github.com/phantomptr/ps5upload,
- * GPL-3.0-or-later) save_owner.c / runtime.c: no code from that project is
- * reproduced here, this is an independent implementation.
+ * are adapted from ps5upload (github.com/phantomptr/ps5upload,
+ * GPL-3.0-or-later) save_owner.c / runtime.c by phantomptr, reworked to
+ * LiteHEN's own conventions.
  */
 #pragma once
 

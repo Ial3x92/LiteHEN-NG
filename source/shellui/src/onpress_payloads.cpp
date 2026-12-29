@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — OnPress payloads / auto-start */
+/* Copyright (C) 2025 OnionHEN / LightningMods — OnPress payloads / auto-start */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 #include <litehen/plugin_key.hpp>
 #include <string>
 #include "onpress.hpp"

@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods */
+/* Copyright (C) 2025 OnionHEN / LightningMods */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 
 #include <litehen/notify.h>
 #include <litehen/notify_i18n.h>

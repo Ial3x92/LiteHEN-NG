@@ -1,4 +1,5 @@
-/* Copyright (C) 2025 LiteHEN / LightningMods — P0 split. */
+/* Copyright (C) 2025 OnionHEN / LightningMods — P0 split. */
+/* Modifications (C) 2026 LiteHEN / Ial3x92 */
 
 
 #include "hooked_funcs.hpp"

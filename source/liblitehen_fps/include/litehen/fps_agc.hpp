@@ -1,4 +1,5 @@
-/* Copyright (C) 2026 LiteHEN / LightningMods
+/* Copyright (C) 2026 OnionHEN / LightningMods
+ * Modifications (C) 2026 LiteHEN / Ial3x92
  *
  * Tier 1E DCB ring + Tier 1F AgcDriver global submit counter.
  * Follows PHU Games Tools by ArkSama (https://github.com/ArkSama).
