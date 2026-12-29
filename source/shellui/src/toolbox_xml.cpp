@@ -1,0 +1,866 @@
+/* Copyright (C) 2025 LiteHEN / LightningMods
+ *
+ * Extracted from mono_utils.cpp for module locality.
+ * Dynamic settings pages are built via ps5ui::Page (fluent XML builder).
+ */
+
+#include <litehen/plugin_key.hpp>
+#include <cstdlib>
+#include "shellui_payload_state.hpp"
+#include "hooked_funcs.hpp"
+#include "account_activator.h"
+#include "defs.h"
+#include "external_symbols.hpp"
+#include "ipc.hpp"
+#include "plugins_registry.hpp"
+#include "ps5_settings_ui.hpp"
+#include "toolbox_i18n.hpp"
+#include "toolbox_values.hpp"
+#include "litehen_cjson.hpp"
+
+#include <dirent.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/stat.h>
+#include <cstdio>
+#include <cstring>
+#include <cstdlib>
+#include <unordered_map>
+#include <unordered_set>
+#include <random>
+#include <vector>
+#include <string>
+
+#include "shellui_state.hpp"
+#include "toolbox_helpers.hpp"
+#include "pkg_installer.hpp"
+
+void escapeXML(std::string& input);
+bool Get_Running_App_TID(std::string& title_id, int& BigAppid);
+
+void escapeXML(std::string& input) {
+  input = ps5ui::escape(input);
+}
+
+namespace {
+
+/* Defined with the other dynamic control helpers below. */
+std::string toolbox_val(const char* id, const char* fallback);
+
+/** Payload .elf only (LiteHEN no longer supports .plugin packages). */
+template <typename G>
+void append_payload_entry(G& page, const std::string& directory, const char* filename,
+                          bool list_page, int& next_id) {
+  if (!toolbox::is_payload_elf_name(filename))
+    return;
+
+  const std::string path = directory + "/" + filename;
+  char elf_key[64] = {};
+  if (!toolbox::elf_key_from_name(filename, elf_key, sizeof(elf_key))) {
+    LOG_ERROR("Skipping invalid payload name: %s", filename);
+    return;
+  }
+  /* Confirm file is readable (ELF magic checked at launch). */
+  const int fd = open(path.c_str(), O_RDONLY, 0);
+  if (fd < 0) {
+    LOG_ERROR("Failed to open payload: %s", path.c_str());
+    return;
+  }
+  close(fd);
+
+  LOG_DEBUG("Found payload: %s key=%s", path.c_str(), elf_key);
+
+  const std::string shown_path = toolbox::display_path_for_ui(path);
+  const std::string id_prefix = list_page ? "id_payload_" : "id_auto_payload_";
+  const std::string id = id_prefix + std::to_string(next_id++);
+
+  const std::string second =
+      list_page ? toolbox_i18n::format("payload.start_stop_fmt", filename,
+                                      shown_path.c_str(), elf_key)
+                : toolbox_i18n::format("payload.autostart_fmt", filename,
+                                      shown_path.c_str());
+
+  page.toggle(id, filename, /*on=*/false, second);
+
+  PayloadEntry entry;
+  entry.shellui_path = path;
+  entry.tid = elf_key;
+  entry.path = shown_path;
+  entry.name = filename;
+  entry.version = "";
+  entry.id = id;
+  if (list_page)
+    g_ui.payloads_list.push_back(entry);
+  else
+    g_ui.auto_payloads_list.push_back(entry);
+}
+
+template <typename G>
+void append_homebrew_game(G& page, const std::string& game_dir, const char* dir_name,
+                          int random_num) {
+  const std::string elf_path = game_dir + "/eboot.elf";
+  if (access(elf_path.c_str(), F_OK) != 0)
+    return;
+
+#if SHELL_DEBUG == 1
+  LOG_DEBUG("Found Game: %s", game_dir.c_str());
+#endif
+
+  std::string title_id, title, ver;
+  const std::string shown_path = toolbox::display_path_for_ui(game_dir);
+  const std::string icon_path = game_dir + "/sce_sys/icon0.png";
+
+  GameEntry game;
+  game.tid = title_id;
+  game.title = title;
+  game.version = ver;
+  game.path = shown_path;
+  game.dir_name = dir_name;
+  game.icon_path = icon_path;
+  game.id = "id_litehen_pl_loader_" + title_id + "_" + std::to_string(random_num);
+  g_ui.games_list.push_back(game);
+
+  page.button(game.id, "(" + title_id + ") " + title,
+              toolbox_i18n::format("plapps.version_fmt", shown_path.c_str(), ver.c_str()),
+              std::nullopt, icon_path);
+}
+
+std::string read_file_to_string(const char* path) {
+  struct stat st {};
+  if (stat(path, &st) == -1 || st.st_size <= 0) {
+    LOG_ERROR("Unable to stat file %s", path);
+    return {};
+  }
+
+  const int fd = open(path, O_RDONLY);
+  if (fd < 0) {
+    LOG_ERROR("Error reading %s file!", path);
+    return {};
+  }
+
+  std::string buf(static_cast<size_t>(st.st_size), '\0');
+  const ssize_t n = read(fd, buf.data(), buf.size());
+  close(fd);
+
+  if (n < 0 || static_cast<size_t>(n) != buf.size()) {
+    LOG_ERROR("read failed for %s", path);
+    return {};
+  }
+  return buf;
+}
+
+std::string join_authors(cJSON* root) {
+  std::unordered_set<std::string> seen;
+  std::string joined;
+  bool first = true;
+  cJSON* authors = litehen_cjson::item(root, "authors");
+  if (!cJSON_IsArray(authors))
+    return joined;
+
+  cJSON* author = nullptr;
+  cJSON_ArrayForEach(author, authors) {
+    const char* value = litehen_cjson::string_value(author);
+    if (!value || !seen.insert(value).second)
+      continue;
+    if (!first)
+      joined += ", ";
+    joined += value;
+    first = false;
+  }
+  return joined;
+}
+
+template <typename G>
+void append_cheat_entries(G& page, cJSON* root, const std::string& tid,
+                          const std::string& game_name, bool can_toggle) {
+  cJSON* cheats = litehen_cjson::item(root, "cheats");
+  if (!cJSON_IsArray(cheats))
+    return;
+
+  /* Piu' file di trucchi per lo stesso gioco: una sezione per file. */
+  cJSON* sections = litehen_cjson::item(root, "sections");
+  const bool has_sections = cJSON_IsArray(sections);
+
+  cJSON* entry = nullptr;
+  cJSON_ArrayForEach(entry, cheats) {
+    if (has_sections) {
+      const int entry_id = litehen_cjson::int_item(entry, "id");
+      cJSON* sec = nullptr;
+      int sec_index = 0;
+      cJSON_ArrayForEach(sec, sections) {
+        ++sec_index;
+        if (litehen_cjson::int_item(sec, "start") == entry_id) {
+          const std::string title = litehen_cjson::string_item(sec, "title", "");
+          const int count = litehen_cjson::int_item(sec, "count");
+          page.label("id_cheats_sec_" + std::to_string(sec_index),
+                     "— " + title + " (" + std::to_string(count) + ") —",
+                     ps5ui::Style::Center);
+          break;
+        }
+      }
+    }
+    const std::string name = litehen_cjson::string_item(entry, "name", "");
+    std::string desc =
+        litehen_cjson::string_item(entry, "description", "");
+    if (desc.empty())
+      desc = toolbox_i18n::tr("cheats.on_off");
+    const int id = litehen_cjson::int_item(entry, "id");
+    const bool enabled = litehen_cjson::bool_item(entry, "enabled");
+    const std::string id_attr = "id_cheat_" + tid + "_" + std::to_string(id);
+
+    if (can_toggle) {
+      page.toggle(id_attr, name, enabled, std::nullopt, desc, "tex_game_icon");
+    } else {
+      page.button(id_attr, name,
+                  toolbox_i18n::format("cheats.enable_fmt", game_name.c_str(),
+                            name.c_str()),
+                  desc, "tex_game_icon");
+    }
+    g_ui.set_cheat_enabled(id, enabled);
+  }
+}
+
+} // namespace
+
+void generate_account_xml(std::string& xml_buffer) {
+  Activator activator(true);
+  ps5ui::Page page("id_account_activation", toolbox_i18n::tr("account.title"));
+  page.root_style(ps5ui::Style::Center);
+
+  if (!activator.Valid()) {
+    page.label("id_account_error", toolbox_i18n::tr("account.error.read"),
+               ps5ui::Style::Center);
+    xml_buffer = page.build();
+    return;
+  }
+
+  const char* username = activator.currentUser.Username.empty()
+                             ? "-"
+                             : activator.currentUser.Username.c_str();
+  page.label("id_account_user",
+             toolbox_i18n::format("account.user_fmt", username),
+             ps5ui::Style::Center);
+
+  if (!activator.IsNotActivated()) {
+    char id_hex[17] = {};
+    std::snprintf(id_hex, sizeof(id_hex), "%016llX",
+                  static_cast<unsigned long long>(activator.currentUser.accountID));
+    page.label("id_account_status", toolbox_i18n::tr("account.status.activated"),
+               ps5ui::Style::Center)
+        .label("id_account_id", toolbox_i18n::format("account.id_fmt", id_hex),
+               ps5ui::Style::Center);
+  } else {
+    page.label("id_account_status",
+               toolbox_i18n::tr("account.status.not_activated"),
+               ps5ui::Style::Center)
+        .label("id_account_warning", toolbox_i18n::tr("account.warning"),
+               ps5ui::Style::Center)
+        .button("id_activate_account", toolbox_i18n::tr("account.activate"),
+                toolbox_i18n::tr("account.activate.sub"), std::nullopt,
+                std::nullopt, ps5ui::Style::Center,
+                toolbox_i18n::tr("account.activate.confirm"),
+                toolbox_i18n::tr("account.activate.confirm_phrase"));
+  }
+
+  xml_buffer = page.build();
+}
+
+void generate_payload_xml(std::string& xml_buffer, bool list_page) {
+  static const std::vector<std::string> kPayloadDirs = {
+      "/user/data/LiteHEN/payloads",
+      "/data/LiteHEN/payloads",
+      "/usb0/LiteHEN/payloads",
+      "/usb1/LiteHEN/payloads",
+      "/usb2/LiteHEN/payloads",
+      "/usb3/LiteHEN/payloads",
+  };
+
+  const char* root_id = list_page ? "id_payload" : "id_auto_payloads";
+  const char* root_title =
+      list_page ? toolbox_i18n::tr("payload.title")
+                : toolbox_i18n::tr("payload.auto_title");
+  ps5ui::Page page(root_id, root_title);
+
+  int toggle_switch_id = 1;
+  for (const auto& directory : kPayloadDirs) {
+    DIR* dir = opendir(directory.c_str());
+    if (!dir) {
+      LOG_ERROR("Failed to open directory: %s", directory.c_str());
+      continue;
+    }
+    while (struct dirent* entry = readdir(dir))
+      append_payload_entry(page, directory, entry->d_name, list_page,
+                           toggle_switch_id);
+    closedir(dir);
+  }
+
+  xml_buffer = page.build();
+}
+
+void generate_plugins_xml(std::string& xml_buffer) {
+  using namespace litehen::plugins;
+
+  ps5ui::Page page("id_plugins", toolbox_i18n::tr("plugins.title"));
+
+  /* Each built-in plugin is a <link> entry; X navigates natively to that
+   * plugin's own config page (file="<plugin>.xml"). */
+  for (const auto &d : kRegistry)
+    page.link(d.toggle_id, toolbox_i18n::tr(d.title_key), d.config_xml,
+              toolbox_i18n::tr(d.sub_key));
+
+  xml_buffer = page.build();
+}
+
+void generate_litehen_plugins_xml(std::string& xml_buffer) {
+  static const std::vector<std::string> kLitePluginDirs = {
+      "/data/LiteHEN/plugins",
+      "/user/data/LiteHEN/plugins",
+  };
+
+  g_ui.lite_plugins_list.clear();
+  ps5ui::Page page("id_litehen_plugins", toolbox_i18n::tr("plugins.lite.title"));
+
+  int next_id = 1;
+  for (const auto& directory : kLitePluginDirs) {
+    DIR* dir = opendir(directory.c_str());
+    if (!dir)
+      continue;
+    while (struct dirent* entry = readdir(dir)) {
+      const std::string name = entry->d_name;
+      /* Only etaHEN-format .plugin files are listed; .prx files are not read. */
+      if (!(name.size() > 7 && name.compare(name.size() - 7, 7, ".plugin") == 0))
+        continue;
+      LitePluginEntry item;
+      item.id = "id_lite_plugin_" + std::to_string(next_id++);
+      item.path = directory + "/" + name;
+      item.name = name;
+      /* Same as the payloads: the state is the plugin's pid file in
+       * /system_tmp (value hook in toolbox_values.cpp); it is empty after a
+       * console restart, so the toggle starts off. */
+      const bool on =
+          shellui_payload_resolve_recorded_pid(
+              litehen_plugin_key(item.path).c_str(), nullptr, 0) > 1;
+      page.toggle(item.id, item.name, on,
+                  toolbox::display_path_for_ui(item.path));
+      g_ui.lite_plugins_list.push_back(item);
+    }
+    closedir(dir);
+  }
+
+  if (g_ui.lite_plugins_list.empty())
+    page.button("id_lite_plugins_empty", toolbox_i18n::tr("plugins.lite.empty"),
+                std::nullopt, "");
+
+  xml_buffer = page.build();
+}
+
+void generate_sprx_xml(std::string& xml_buffer) {
+  static const std::vector<std::string> kSprxDirs = {
+      "/data/LiteHEN/sprx",
+      "/user/data/LiteHEN/sprx",
+      "/usb0/LiteHEN/sprx",
+      "/usb1/LiteHEN/sprx",
+  };
+
+  g_ui.sprx_list.clear();
+  ps5ui::Page page("id_sprx_plugins", toolbox_i18n::tr("sprx.title"));
+
+  int next_id = 1;
+  for (const auto& directory : kSprxDirs) {
+    DIR* dir = opendir(directory.c_str());
+    if (!dir)
+      continue;
+    while (struct dirent* entry = readdir(dir)) {
+      const std::string name = entry->d_name;
+      /* Accept .prx and .sprx extensions. */
+      const size_t dot = name.find_last_of('.');
+      if (dot == std::string::npos)
+        continue;
+      const std::string ext = name.substr(dot);
+      if (ext != ".prx" && ext != ".sprx" && ext != ".PRX" && ext != ".SPRX")
+        continue;
+
+      SprxEntry item;
+      item.id = "id_sprx_" + std::to_string(next_id++);
+      item.path = directory + "/" + name;
+      item.name = name;
+      page.toggle(item.id, item.name, false,
+                  toolbox::display_path_for_ui(item.path));
+      g_ui.sprx_list.push_back(item);
+    }
+    closedir(dir);
+  }
+
+  if (g_ui.sprx_list.empty())
+    page.button("id_sprx_empty", toolbox_i18n::tr("sprx.empty"),
+                std::nullopt, "");
+
+  xml_buffer = page.build();
+}
+
+namespace {
+std::string pkg_human_size(unsigned long long bytes) {
+  static const char *units[] = {"B", "KB", "MB", "GB"};
+  double value = static_cast<double>(bytes);
+  size_t unit = 0;
+  while (value >= 1024.0 && unit < 3) {
+    value /= 1024.0;
+    ++unit;
+  }
+  char buf[32];
+  std::snprintf(buf, sizeof(buf), "%.1f %s", value, units[unit]);
+  return buf;
+}
+} // namespace
+
+void generate_pkg_installer_xml(std::string& xml_buffer) {
+  /* Root only: the user drops .pkg files directly on the USB drive, not in
+   * a LiteHEN subfolder. Up to 4 USB ports can be detected on PS5. */
+  static const std::vector<std::string> kPkgUsbDirs = {
+      "/usb0", "/usb1", "/usb2", "/usb3",
+  };
+
+  g_ui.pkg_files_list.clear();
+  ps5ui::Page page("id_pkg_installer", toolbox_i18n::tr("pkg_installer.title"));
+
+  int next_id = 1;
+  for (const auto& directory : kPkgUsbDirs) {
+    DIR* dir = opendir(directory.c_str());
+    if (!dir)
+      continue;
+    while (struct dirent* entry = readdir(dir)) {
+      const std::string name = entry->d_name;
+      if (!has_pkg_suffix(name))
+        continue;
+      const std::string shellui_path = directory + "/" + name;
+      struct stat st {};
+      if (stat(shellui_path.c_str(), &st) != 0 || !S_ISREG(st.st_mode))
+        continue;
+
+      PkgFileEntry item;
+      item.id = "id_pkginstall_" + std::to_string(next_id++);
+      item.shellui_path = shellui_path;
+      item.system_path = toolbox::display_path_for_ui(shellui_path);
+      item.name = name;
+      /* Confirm dialog re-added: pressing the row now only enqueues the PKG
+       * (see enqueue_pkg_install()), which is effectively instant, so the
+       * stall this dialog used to add is gone -- unlike before, nothing
+       * blocks on it. It's also no longer just a redundant "are you sure":
+       * with the real queue, it's the ONE guaranteed, unmissable
+       * confirmation that your press registered at all, something the
+       * "queued" toast can't promise on its own (it only fires when another
+       * PKG is already ahead in the queue, and even then a tight race can
+       * occasionally make it not show -- see pkg_queue.cpp's run_one()). */
+      page.button(item.id, item.name,
+                  pkg_human_size(static_cast<unsigned long long>(st.st_size)),
+                  toolbox::display_path_for_ui(shellui_path), std::nullopt,
+                  ps5ui::Style::None,
+                  toolbox_i18n::tr("pkg_installer.install_confirm"),
+                  toolbox_i18n::tr("pkg_installer.install_confirm_phrase"));
+      g_ui.pkg_files_list.push_back(item);
+    }
+    closedir(dir);
+  }
+
+  if (g_ui.pkg_files_list.empty())
+    page.button("id_pkg_installer_empty", toolbox_i18n::tr("pkg_installer.empty"),
+                std::nullopt, "");
+
+  xml_buffer = page.build();
+}
+
+void generate_kstuff_config_xml(std::string &xml_buffer) {
+  using namespace litehen::plugins;
+  const Descriptor *d = find_by_key("kstuff");
+  ps5ui::Page page("id_plugin_config", toolbox_i18n::tr(d->title_key));
+  page.toggle("id_plugin_kstuff_autoload", toolbox_i18n::tr("kstuff.autoload"),
+              /*on=*/false, toolbox_i18n::tr("kstuff.autoload.sub"))
+      .button("id_plugin_delete_kstuff", toolbox_i18n::tr("kstuff.delete"),
+              std::nullopt, toolbox_i18n::tr("kstuff.delete.desc"));
+  xml_buffer = page.build();
+}
+
+void generate_ftpsrv_config_xml(std::string &xml_buffer) {
+  using namespace litehen::plugins;
+  const Descriptor *d = find_by_key("ftpsrv");
+  ps5ui::Page page("id_plugin_config", toolbox_i18n::tr(d->title_key));
+  page.toggle("id_plugin_ftpsrv_run", toolbox_i18n::tr("ftp.run"), /*on=*/false,
+              toolbox_i18n::tr("ftp.run.sub"))
+      .toggle("id_plugin_ftpsrv_autoload", toolbox_i18n::tr("ftp.autoload"),
+              /*on=*/false, toolbox_i18n::tr("ftp.autoload.sub"))
+      .text_field("id_plugin_ftpsrv_port", toolbox_i18n::tr("ftp.port"),
+                  toolbox_i18n::tr("ftp.port.sub"), "number", "1", "5",
+                  std::nullopt, std::nullopt, std::nullopt,
+                  toolbox_val("id_plugin_ftpsrv_port", "1337"));
+  xml_buffer = page.build();
+}
+
+void generate_shadowmount_config_xml(std::string &xml_buffer) {
+  using namespace litehen::plugins;
+  const Descriptor *d = find_by_key("shadowmount");
+  ps5ui::Page page("id_plugin_config", toolbox_i18n::tr(d->title_key));
+  page.toggle("id_plugin_shadowmount_autoload",
+              toolbox_i18n::tr("shadowmount.autoload"), /*on=*/false,
+              toolbox_i18n::tr("shadowmount.autoload.sub"))
+      .button("id_plugin_shadowmount_run", toolbox_i18n::tr("shadowmount.run"),
+              std::nullopt, toolbox_i18n::tr("shadowmount.run.sub"));
+  xml_buffer = page.build();
+}
+
+void generate_plugin_config_xml(std::string &xml_buffer) {
+  using namespace litehen::plugins;
+
+  const Descriptor *d = find_by_key(g_ui.active_plugin);
+  if (!d)
+    d = &kRegistry[0];
+
+  if (std::string_view(d->key) == "kstuff")
+    generate_kstuff_config_xml(xml_buffer);
+  else if (std::string_view(d->key) == "ftpsrv")
+    generate_ftpsrv_config_xml(xml_buffer);
+  else
+    generate_shadowmount_config_xml(xml_buffer);
+}
+
+void generate_cheats_xml(std::string& new_xml, std::string& not_open_tid,
+                         bool running_as_debug_settings, bool show_while_not_open) {
+  const std::string list_id =
+      running_as_debug_settings ? "id_debug_settings" : "id_cheat_title";
+
+  int appid = -1;
+  g_ui.is_game_open = Get_Running_App_TID(g_ui.running_tid, appid);
+  g_ui.is_current_game_open =
+      g_ui.is_game_open &&
+      g_ui.running_tid == (show_while_not_open ? not_open_tid : g_ui.running_tid);
+
+  if (!g_ui.is_game_open && !show_while_not_open) {
+    ps5ui::Page page(list_id, toolbox_i18n::tr("cheats.none"));
+    page.label("id_cheat_no_game", toolbox_i18n::tr("cheats.none.hint"),
+               ps5ui::Style::Center);
+    new_xml = page.build();
+    return;
+  }
+
+  g_ui.running_tid = show_while_not_open ? not_open_tid : g_ui.running_tid;
+  IPC_Client& client = IPC_Client::getInstance(true);
+
+  std::string game_ver;
+  if (!client.GameVerFromTid(g_ui.running_tid, game_ver))
+    game_ver = toolbox_i18n::tr("cheats.ver_unknown");
+
+  ps5ui::Page page(list_id, toolbox_i18n::format("cheats.title_fmt",
+                                      g_ui.running_tid.c_str(),
+                                      game_ver.c_str()));
+
+  if (!g_ui.is_game_open && show_while_not_open) {
+    page.label("id_cheat_disclaimer",
+               toolbox_i18n::format("cheats.not_running_fmt", g_ui.running_tid.c_str()),
+               ps5ui::Style::Center);
+  }
+
+  std::string cheat_path;
+  if (!client.GetGameCheats(g_ui.running_tid, game_ver, cheat_path)) {
+    page.label("id_cheat_missing", toolbox_i18n::tr("cheats.missing"),
+               ps5ui::Style::Center);
+    /* Download solo di questo gioco (non l'intera raccolta). */
+    page.button("id_cheats_get_game", toolbox_i18n::tr("cheats.game.download"),
+                toolbox_i18n::tr("cheats.game.download.sub"), std::nullopt,
+                std::nullopt, ps5ui::Style::Center);
+    new_xml = page.build();
+    return;
+  }
+
+  const std::string json_string = read_file_to_string(cheat_path.c_str());
+  if (json_string.empty()) {
+    new_xml = page.build();
+    return;
+  }
+  unlink(cheat_path.c_str());
+
+  litehen_cjson::Root res_json(json_string);
+  if (!res_json) {
+    LOG_ERROR("Failed to parse json from cheat response!");
+    new_xml = page.build();
+    return;
+  }
+
+  const std::string game_name =
+      litehen_cjson::string_item(res_json.get(), "name", "");
+  page.label("id_cheat_title", "★ " + game_name + " ★", ps5ui::Style::Center);
+
+  /* Con piu' file ogni sezione mostra il proprio autore: niente riga unica. */
+  if (!cJSON_IsArray(litehen_cjson::item(res_json.get(), "sections"))) {
+    const std::string authors = join_authors(res_json.get());
+    page.label("credits",
+               toolbox_i18n::format("cheats.authors_fmt", authors.c_str()),
+               ps5ui::Style::Center);
+  }
+
+  append_cheat_entries(page, res_json.get(), g_ui.running_tid, game_name,
+                       g_ui.is_game_open && g_ui.is_current_game_open);
+
+  /* Riga vuota: stacca il pulsante dall'ultimo trucco. */
+  page.label("id_cheats_spacer", "\u00A0", ps5ui::Style::Center);
+
+  /* In fondo alla lista: riscarica i file di questo gioco e versione. */
+  page.button("id_cheats_get_game", toolbox_i18n::tr("cheats.game.refresh"),
+              toolbox_i18n::tr("cheats.game.refresh.sub"), std::nullopt,
+              std::nullopt, ps5ui::Style::Center);
+
+  /* Elimina i file dei trucchi di questo gioco e versione (con conferma). */
+  page.button("id_cheats_delete_game", toolbox_i18n::tr("cheats.game.delete"),
+              toolbox_i18n::tr("cheats.game.delete.sub"), std::nullopt,
+              std::nullopt, ps5ui::Style::Center,
+              toolbox_i18n::tr("cheats.game.delete.confirm"),
+              toolbox_i18n::tr("cheats.game.delete.confirm_phrase"));
+  new_xml = page.build();
+}
+
+void generate_plapps_xml(std::string& new_xml) {
+  static const std::vector<std::string> kHomebrewDirs = {
+      "/user/data/homebrew/games",
+      "/usb0/homebrew",
+      "/usb1/homebrew/games",
+      "/usb2/homebrew/games",
+      "/usb3/homebrew/games",
+      "/mnt/ext1/homebrew/games",
+      "/mnt/ext2/homebrew/games",
+      "/mnt/ext0/homebrew/games",
+  };
+
+  ps5ui::Page page("id_plapps", toolbox_i18n::tr("plapps.title"));
+
+  std::random_device rd;
+  std::mt19937 gen(rd());
+  std::uniform_int_distribution<int> dist(1000, 9999);
+
+  for (const auto& directory : kHomebrewDirs) {
+    DIR* dir = opendir(directory.c_str());
+    if (!dir) {
+#if SHELL_DEBUG == 1
+      LOG_ERROR("Failed to open directory: %s", directory.c_str());
+#endif
+      continue;
+    }
+
+    while (struct dirent* entry = readdir(dir)) {
+      if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+        continue;
+
+      const std::string game_dir = directory + "/" + entry->d_name;
+      struct stat st {};
+      if (stat(game_dir.c_str(), &st) != 0 || !S_ISDIR(st.st_mode)) {
+#if SHELL_DEBUG == 1
+        LOG_WARN("Skipping non-directory: %s", game_dir.c_str());
+#endif
+        continue;
+      }
+
+      append_homebrew_game(page, game_dir, entry->d_name, dist(gen));
+    }
+    closedir(dir);
+  }
+
+  new_xml = page.build();
+}
+
+namespace {
+
+/* Nota: un blocco di 23 costanti kIconXxx (icone per voci di XML mai
+ * collegate a nessun elemento ps5ui, probabilmente residuo di un refactor
+ * precedente) e' stato rimosso qui: zero riferimenti reali nel file
+ * (confermato via grep), solo dichiarazioni mai usate -- con -Werror
+ * impedivano la build di questo file. */
+
+bool toolbox_on(const char* id) {
+  return resolve_toolbox_control_value(id) == "1";
+}
+
+std::string toolbox_val(const char* id, const char* fallback = "0") {
+  std::string v = resolve_toolbox_control_value(id);
+  return v.empty() ? fallback : v;
+}
+
+void append_toolbox_pkg_group(ps5ui::Group& g) {
+  g.link("id_game_package_installer", toolbox_i18n::tr("pkg.installer"),
+         "litehen_pkg_installer.xml",
+         "")
+   .link("id_payloads", toolbox_i18n::tr("payloads.link"), 
+         "payloads.xml", 
+         "")
+   .link("id_litehen_plugins", toolbox_i18n::tr("plugins.lite.link"),
+         "litehen_plugins.xml", "")
+   .link("id_sprx_plugins", toolbox_i18n::tr("sprx.link"),
+         "sprx_plugins.xml", "");
+}
+
+void append_toolbox_system_group(ps5ui::Group& g) {
+  // 1. Controllo Ventola e Attivazione BD
+  g.group(
+       "id_group_fan", toolbox_i18n::tr("fan.group"),
+       [](ps5ui::Group& f) {
+         f.text_field("id_fan_speed", toolbox_i18n::tr("fan.threshold"),
+                      std::nullopt, "number", "2", 
+                      "2", std::nullopt, std::nullopt, std::nullopt,
+                      toolbox_val("id_fan_speed", ""));
+       },
+       std::nullopt, std::nullopt, std::nullopt) // Rimosso il vincolo dell'interruttore
+      .link("id_licenseactivation", toolbox_i18n::tr("license.bd"),
+            "DebugSettings/data/debug_settings_licenseactivation.xml",
+            "") // <-- Rimosso il punto e virgola e la graffa per continuare la catena dei metodi
+
+      // 2. Integrazione Monitoraggio e Visualizzazione (Overlay e IDS)
+      .group(
+       "id_overlay_opts", toolbox_i18n::tr("overlay.group"),
+       [](ps5ui::Group& o) {
+         o.toggle("id_overlay_enabled", toolbox_i18n::tr("overlay.enabled"),
+                  toolbox_on("id_overlay_enabled"), std::nullopt,
+                  std::nullopt) 
+             .list("id_overlay_change_pos", toolbox_i18n::tr("overlay.pos"),
+                   [](ps5ui::ListBuilder& L) {
+                     L.item("id_overlay_pos_1",
+                            toolbox_i18n::tr("overlay.pos.top"), "0")
+                         .item("id_overlay_pos_3",
+                               toolbox_i18n::tr("overlay.pos.bottom"), "2");
+                   },
+                   std::nullopt, 
+                   toolbox_val("id_overlay_change_pos"))
+             .toggle("id_overlay_gpu", toolbox_i18n::tr("overlay.gpu"),
+                     toolbox_on("id_overlay_gpu"), std::nullopt,
+                     std::nullopt) 
+             .toggle("id_overlay_fps", toolbox_i18n::tr("overlay.fps"),
+                     toolbox_on("id_overlay_fps"), std::nullopt,
+                     std::nullopt) 
+             .toggle("id_overlay_cpu", toolbox_i18n::tr("overlay.cpu"),
+                     toolbox_on("id_overlay_cpu"), std::nullopt,
+                     std::nullopt)
+             .toggle("id_overlay_fan", toolbox_i18n::tr("overlay.fan"),
+                     toolbox_on("id_overlay_fan"), std::nullopt,
+                     std::nullopt);
+       },
+       std::nullopt, std::nullopt, "id_overlay_enabled") 
+      .toggle("id_disp_titleids", toolbox_i18n::tr("disp_tids"),
+              toolbox_on("id_disp_titleids"), std::nullopt, 
+              std::nullopt, std::nullopt) // Rimosso logo kIconTitleId
+
+      // 3. Integrazione Gioco a Distanza (Remote Play)
+      .group(
+       "id_group_remote_play_inner", toolbox_i18n::tr("remote_play.title"),
+       [](ps5ui::Group& rg) {
+         Activator activator(true);
+         std::optional<std::string> remote_play_alert;
+         if (!activator.Valid()) {
+           remote_play_alert = toolbox_i18n::tr("account.error.read");
+         } else if (activator.IsNotActivated()) {
+           remote_play_alert =
+               std::string(toolbox_i18n::tr("account.status.not_activated")) + "\n" +
+               toolbox_i18n::tr("group.network") + " > " +
+               toolbox_i18n::tr("account.link") + "\n" +
+               toolbox_i18n::tr("account.link.sub");
+         }
+
+         if (remote_play_alert) {
+           rg.button("id_remote_play", toolbox_i18n::tr("remote_play.title"),
+                    std::nullopt, std::nullopt, std::nullopt, 
+                    ps5ui::Style::None, std::move(remote_play_alert),
+                    toolbox_i18n::tr("account.activate.confirm_phrase"));
+         } else {
+           rg.link("id_remote_play", toolbox_i18n::tr("remote_play.title"),
+                  "remote_play.xml", std::nullopt); 
+         }
+       },
+       std::nullopt, std::nullopt, "id_remote_play") 
+
+      // 4. Integrazione Attivazione Account Offline
+      .link("id_account_activation", toolbox_i18n::tr("account.link"),
+            "account.xml", std::nullopt) 
+
+       // 5. Configurazione Lingue, Scorciatoie e Ambiente NP
+  .list("id_ui_lang", toolbox_i18n::tr("lang.list"),
+     [](ps5ui::ListBuilder& L) {
+       L.item("id_ui_lang_system", toolbox_i18n::tr("lang.system"), "0")
+           .item("id_ui_lang_en", toolbox_i18n::tr("lang.en"), "2")
+           .item("id_ui_lang_fr", toolbox_i18n::tr("lang.fr"), "6")
+           .item("id_ui_lang_de", toolbox_i18n::tr("lang.de"), "7")
+           .item("id_ui_lang_it", toolbox_i18n::tr("lang.it"), "11")
+           .item("id_ui_lang_es", toolbox_i18n::tr("lang.es"), "9");
+     },
+     std::nullopt, toolbox_val("id_ui_lang", "0")) 
+  .list("id_cheats_shortcut", toolbox_i18n::tr("sc.cheats"),
+        [](ps5ui::ListBuilder& L) {
+          L.item("id_cheats_shortcut_0", toolbox_i18n::tr("sc.off"), "0")
+              .item("id_cheats_shortcut_1", toolbox_i18n::tr("sc.r3_l3"),
+                    "1")
+              .item("id_cheats_shortcut_2", toolbox_i18n::tr("sc.l2_tri"),
+                    "2")
+              .item("id_cheats_shortcut_3",
+                    toolbox_i18n::tr("sc.long_options"), "3")
+              .item("id_cheats_shortcut_4",
+                    toolbox_i18n::tr("sc.long_share"), "4")
+              .item("id_cheats_shortcut_5", toolbox_i18n::tr("sc.share"),
+                    "5");
+        },
+        std::nullopt, toolbox_val("id_cheats_shortcut")) 
+  .text_field("id_np_env", toolbox_i18n::tr("debug.np_env"),
+              std::nullopt, "basic_latin", "1",
+              "16", "/NP/env", toolbox_i18n::tr("debug.np_env.confirm"),
+              toolbox_i18n::tr("debug.np_env.confirm_phrase"));
+}
+
+
+void append_toolbox_about_group(ps5ui::Group& g) {
+  g.label("id_credit_LiteHEN", "LiteHEN is a fork of OnionHEN", ps5ui::Style::Center)
+   .label("id_credits_r1", "Ial3x92 - Aydencharles - Kvnhrt - LightningMods - SiSTR0 - EchoStretch", ps5ui::Style::Center)
+   .label("id_credits_r2", "Sleirsgoevy - Itsplk - TeeKay87 - ArkSama - Drakmor - Astrelsky", ps5ui::Style::Center)
+   .label("id_credits_r3", "Buzzer-re - CJSON - Miniz - Sharks - Nino19 - Piscariello - Redfox", ps5ui::Style::Center)
+   .label("id_credits_r4", "ItsJokerZz - John Tornblom - Nguyen Anh Quynh", ps5ui::Style::Center);
+}
+
+} // namespace
+
+void append_toolbox_saves_group(ps5ui::Group& g) {
+  g.link("id_saves_export", toolbox_i18n::tr("saves.export.link"),
+         "saves_export.xml", std::nullopt)
+   .link("id_saves_import", toolbox_i18n::tr("saves.import.link"),
+         "saves_import.xml", toolbox_i18n::tr("saves.import.link_sub"));
+}
+
+void generate_toolbox_xml(std::string& new_xml) {
+  ps5ui::Page page("id_debug_settings", toolbox_i18n::tr("root.title"));
+  page.root_focus("id_group_pkg");
+
+  new_xml = page.group(
+          "id_group_pkg", toolbox_i18n::tr("group.pkg"),
+          [](ps5ui::Group& g) { append_toolbox_pkg_group(g); },
+          std::nullopt, std::nullopt,
+          "id_game_package_installer")
+      // Il blocco id_group_payloads è stato completamente rimosso da qui
+      .group(
+          "id_group_system", toolbox_i18n::tr("group.system"),
+          [](ps5ui::Group& g) { append_toolbox_system_group(g); },
+          std::nullopt, std::nullopt,
+          "id_group_fan")
+      .group(
+          "id_group_saves", toolbox_i18n::tr("group.saves"),
+          [](ps5ui::Group& g) { append_toolbox_saves_group(g); },
+          std::nullopt, std::nullopt, std::nullopt)
+      .group(
+          "id_litehen_credit_options", toolbox_i18n::tr("group.about"),
+          [](ps5ui::Group& g) { append_toolbox_about_group(g); },
+          std::nullopt, std::nullopt, std::nullopt,
+          ps5ui::Style::Center)
+      // Smonta lo stack LiteHEN senza riavviare la console (gia' presente
+      // lato daemon come BREW_SHUTDOWN_STACK/cmd_shutdown_litehen_stack;
+      // qui solo il pulsante che manca per richiamarlo). In pagina
+      // principale, sopra alla versione, con uno spazio sopra (staccato
+      // dal gruppo crediti); niente spazio sotto, staccato dalla versione.
+      .label("id_litehen_spacer_shutdown_top", " ", ps5ui::Style::Center)
+      .button("id_shutdown_stack", toolbox_i18n::tr("system.shutdown_stack"),
+              toolbox_i18n::tr("system.shutdown_stack.sub"), std::nullopt,
+              std::nullopt, ps5ui::Style::Center,
+              toolbox_i18n::tr("system.shutdown_stack.confirm"),
+              toolbox_i18n::tr("system.shutdown_stack.confirm_phrase"))
+      .label("id_litehen_version", toolbox_i18n::tr("about.version"),
+             ps5ui::Style::Center)
+      .build();
+}

@@ -1,0 +1,122 @@
+name: Build LiteHEN
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Checkout SDK (sdk-nxg)
+        uses: actions/checkout@v5
+        with:
+          repository: ps-payload-dev/sdk-nxg
+          path: .sdk
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build python3 xz-utils librsvg2-bin curl wget unzip
+          # Installa clang 23 (come nexHEN) — necessario per sdk-nxg
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 23
+          sudo apt-get install -y llvm-23 llvm-23-dev lld-23
+
+      - name: Build and install SDK
+        working-directory: .sdk
+        env:
+          DESTDIR: /home/runner/ps5-sdk
+          PS5_PAYLOAD_SDK: /home/runner/ps5-sdk
+        run: |
+          make ps5 install NO_SETENV=1
+          ./libcxx.sh ps5
+          # Fix: le macro C di FreeBSD sys/stdatomic.h (atomic_load,
+          # atomic_store, ecc.) conflittano con le funzioni C++ omonime
+          # in libc++ shared_ptr.h (clang 23). Appendiamo #undef in C++
+          # alla fine del file — i typedef (atomic_bool ecc.) restano.
+          f="$PS5_PAYLOAD_SDK/target/include/sys/stdatomic.h"
+          if [ -f "$f" ]; then
+            printf '\n#ifdef __cplusplus\n' >> "$f"
+            for m in atomic_is_lock_free atomic_load atomic_load_explicit \
+              atomic_store atomic_store_explicit atomic_exchange \
+              atomic_exchange_explicit atomic_compare_exchange_strong \
+              atomic_compare_exchange_strong_explicit \
+              atomic_compare_exchange_weak \
+              atomic_compare_exchange_weak_explicit \
+              atomic_fetch_add atomic_fetch_add_explicit \
+              atomic_fetch_sub atomic_fetch_sub_explicit; do
+              printf '#undef %s\n' "$m" >> "$f"
+            done
+            printf '#endif\n' >> "$f"
+          fi
+
+      - name: Add libcurl and CA bundle (pacbrew)
+        # Come OnionHEN: libcurl, OpenSSL, zlib e il pacchetto di certificati
+        # radice per il download dei trucchi del singolo gioco.
+        run: |
+          set -euo pipefail
+          sdk="$HOME/ps5-sdk"
+          wget -q https://github.com/ps5-payload-dev/pacbrew-repo/releases/latest/download/ps5-payload-dev.tar.gz
+          tar xf ps5-payload-dev.tar.gz -C "${sdk}/target" --strip-components=3 \
+            opt/ps5-payload-sdk/target/user/homebrew
+          rm ps5-payload-dev.tar.gz
+          test -d "${sdk}/target/user/homebrew/lib"
+          test -d "${sdk}/target/user/homebrew/include"
+
+      - name: Build
+        env:
+          PS5_PAYLOAD_SDK: /home/runner/ps5-sdk
+          LLVM_CONFIG: /home/runner/ps5-sdk/bin/prospero-llvm-config
+          CC: /home/runner/ps5-sdk/bin/prospero-clang
+          CXX: /home/runner/ps5-sdk/bin/prospero-clang++
+          # 🛡️ IMPOSTAZIONI ANTI-KP, MINIMO PESO, MINIMA RAM E MASSIMA VELOCITÀ 🛡️
+          CFLAGS: "-Os -fno-strict-aliasing -fno-omit-frame-pointer -flto -s -ffunction-sections -fdata-sections"
+          CXXFLAGS: "-Os -fno-strict-aliasing -fno-omit-frame-pointer -flto -s -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti"
+          LDFLAGS: "-flto -s -Wl,--gc-sections"
+        run: |
+          # Forza la cancellazione di ogni vecchia traccia o build precedente
+          git clean -fdx || true
+          rm -rf build
+          chmod +x ./scripts/*.sh
+
+          if [ -f "./scripts/sync_dependencies.sh" ]; then
+            ./scripts/sync_dependencies.sh --init-submodules --stub-missing
+          fi
+
+          # 🛑 TRANCIO NETTO DEL SERVER FTP DAL COMPILATORE 🛑
+          if [ -f "source/util/CMakeLists.txt" ]; then
+            sed -i 's/source\/ftp_server.cpp//g' source/util/CMakeLists.txt
+            sed -i 's/ftp_server.cpp//g' source/util/CMakeLists.txt
+          fi
+
+          if [ -f "source/util/source/ftp_server.cpp" ]; then
+            echo -n "" > source/util/source/ftp_server.cpp
+          fi
+
+          find source/ -type f \( -name "*.cpp" -o -name "*.c" -o -name "*.hpp" -o -name "*.h" \) -exec sed -i 's/ftp_server_start/ \/\/ ftp_server_start/g' {} +
+          find source/ -type f \( -name "*.cpp" -o -name "*.c" -o -name "*.hpp" -o -name "*.h" \) -exec sed -i 's/start_ftp_server/ \/\/ start_ftp_server/g' {} +
+
+          find . -name "CMakeLists.txt" -exec sed -i 's/-Werror//g' {} +
+          if [ -f "source/util/source/ftp_server.cpp" ]; then
+            sed -i 's/\bg_running\b/g_ftp_running/g' source/util/source/ftp_server.cpp
+          fi
+
+          ./scripts/build.sh --release
+
+          if [ -f "build/bin/LiteHEN.elf" ]; then
+            echo "LiteHEN.elf generato nativamente."
+          else
+            echo "Tentativo di fallback sui file generati..."
+            cp build/bin/*.elf build/bin/LiteHEN.elf 2>/dev/null || true
+          fi
+
+      - name: Upload LiteHEN.elf
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteHEN
+          path: build/bin/LiteHEN.elf

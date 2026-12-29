@@ -1,0 +1,100 @@
+<p align="center">
+  <img src="assets/logo.png" alt="LiteHEN" height="128" width="128"/>
+</p>
+
+# LiteHEN
+
+**LiteHEN** is a streamlined, lightweight modification of OnionHEN, designed for users who want a cleaner experience without unnecessary clutter.
+
+This project is a derivative work based on `aydencharles/onionHEN` and is fully compliant with the **GNU General Public License v3**.
+
+---
+
+## 📦 Installation
+
+LiteHEN ships as a PS5 ELF payload. On a compatible, already-exploited PS5, send `LiteHEN.elf` to your ELF payload loader (port `9021`). Grab the prebuilt ELF from the **Releases** page, or build it from source with the scripts in `scripts/`.
+
+---
+
+## ✨ Functionality
+
+LiteHEN injects a toolbox into the PS5 system UI (SceShellUI) that provides:
+
+* **Cheats** — apply and manage in-game cheats, with sync of the community cheat collection.
+* **PKG installer** — install packages directly from the toolbox.
+* **SPRX plugin loader** — load `.sprx` plugins into the system.
+* **In-game FPS / V-sync overlay** — on-screen frame-rate counter sampled from the `/dev/dce` scanout.
+* **Fan control** — set a custom fan temperature threshold.
+* **User payload injection** — send ELF payloads from the toolbox (merged into the PKG menu).
+* **Save manager** — export game saves to USB and import save zips back into a chosen profile, re-pointing ownership to the destination account.
+* **Rest Mode resilience** — the daemon re-injects the toolbox and re-binds its listeners automatically after the console wakes from standby.
+
+Many of these are inherited from OnionHEN; see `CREDITS.md` for attribution.
+
+---
+
+## 🚀 Features & Optimizations (LiteHEN Edition)
+
+Compared to the standard build (OnionHEN), the LiteHEN edition has been completely re-engineered for maximum stability, fast performance, and a drastically reduced memory footprint on the PS5.
+
+### 🧠 System & Performance Optimizations
+* **Reduced compiler overhead:** Most C++ modules (`liblitehen_detour`, `liblitehen_proc`, `liblitehen_sprx`, `liblitehen_ipc`, `liblitehen_settings`, `liblitehen_fps`, `libhijacker`) build with `-fno-exceptions`, skipping C++ exception-handling tables.
+* **Per-module optimization levels:** There's no single blanket flag across the whole payload; hot-path modules (`libhijacker`, `liblitehen_elfldr`, `libNidResolver`, `libNineS`) build at `-O3`, most others at `-O2`.
+* **Stripped binaries:** Every shipped target runs a post-build `objcopy` pass (`litehen_strip_debug` in `source/cmake/LiteTarget.cmake`) that removes DWARF debug sections and unneeded symbols, while the unstripped objects stay in the build tree for symbolication.
+* **Anti-Kernel Panic hardening:** Game close (Home/Quick Menu) does an atomic process kill with no SPRX unload step first -- unloading before killing a still-running process risks unmapping a module's code out from under a thread still executing inside it, which was a real, intermittent KP cause; a bare kill tears down the whole address space at once instead. Separately, the ptrace-based remote-call path (`pt_call`/`pt_syscall` in `liblitehen_elfldr/source/pt.c`) now enforces a wall-clock timeout on its single-step loop so a stuck target process can no longer hang it indefinitely.
+
+### 🎨 Clean & Responsive User Interface (UI)
+The structure of `toolbox_xml.cpp` has been streamlined to make the settings menus instantaneous and highly responsive:
+* **Merged PKG & Payloads:** Completely removed the standalone payload group. User payload injection is now seamlessly integrated into the primary PKG menu for a faster and cleaner navigation experience.
+* **Direct Fan Control:** Removed the redundant master switch toggle. The numeric threshold input field is now fully active and immediately accessible right when you enter the system settings.
+* **Stripped Visual Clutter:** Removed unnecessary background art, graphical icons, and secondary descriptions (`std::nullopt`) across main groups to drastically reduce UI rendering overhead.
+
+---
+
+## 🛠️ Credits & Acknowledgments
+
+LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
+
+### Contributors
+* aydencharles
+* kvnhrt
+* ItsJokerZz — ported the Hermes HBC semantic parser from nexHEN
+
+### Based on
+* **etaHEN** — LightningMods and contributors; source base of this tree
+* **GoldHEN** — SiSTR0 and contributors; the PS4 all-in-one HEN this project takes after
+
+### Referenced
+* **kstuff-lite** — EchoStretch, sleirsgoevy and contributors; Rest Mode Toolbox recovery follows its SceSysCore NOTE_EXEC watch for NPXS40087 and wait for libSceNpTrophy.sprx / libSceNpTrophy2.sprx
+* **ps5-payload-manager** — itsplk; listen-socket rebind after Rest Mode (Unix IPC and TCP accept-fail self-heal) follows this project
+* **HEN-Cheats-Collection** — TeeKay87; the community cheat collection downloaded by the built-in cheat sync
+* **PHU Games Tools** — ArkSama; the in-game FPS counter follows PHU Games Tools skip-hook sampling (/dev/dce scanout and DMAP reads of libSceAgcDriver)
+* **nexHEN** — ItsJokerZz; game-close behavior (`KillAppWithReason_Hook` in `prx_overlay.cpp`) was checked against nexHEN's `app_exit()`, which also does a bare kill with no SPRX unload step first
+* **ps5upload** — phantomptr (GPL-3.0-or-later); its `save_owner.c` informed LiteHEN's own save-ownership re-pointing used by the Save manager import
+* **garlic-worker** — earthonion (`git.etawen.dev/earthonion/garlic-worker`, GPL); runs the same save-ownership mechanism in production, cross-checked for LiteHEN's Save manager
+* **AniketosHEN** — GPLv3; LiteHEN's ELF loader and ptrace path (`liblitehen_elfldr`: `elfldr.c`, `pt.c` register-restore) adapt techniques from it
+
+### Used or embedded
+* **PS5 Payload SDK** — John Törnblom; Prospero toolchain and headers, and the vendored `pt.c`/`elfldr.c` ptrace/ELF-loading code this project builds its SPRX loader and injection on
+* **elfldr** — John Törnblom; first-hop loader on port 9021; not shipped in the payload
+* **libNidResolver** — part of the OnionHEN codebase this project derives from (upstream classifies it as its own, not third-party); resolves kernel/libkernel function names such as `sceKernelStopUnloadModule` by NID (symbol ID); SHA-1 core by Steve Reid (public domain), GPLv2, see `source/libNidResolver/LICENSE`
+* **kstuff-lite** — EchoStretch, sleirsgoevy, and contributors; optional kstuff.elf
+* **Hermes HBC semantic parser** (`hermes_image.cpp`/`.hpp`) — originally etaHEN/LightningMods, ported via nexHEN's `shellui/hbc/` by ItsJokerZz; parses and patches the HomeUI's Hermes bytecode bundle
+* **libhijacker** — astrelsky; process hijack and kernel R/W
+* **NineS** — buzzer-re; ShellUI injection
+* **Keystone Engine** — Nguyen Anh Quynh; assembler used for ShnExt assembly support
+* **cJSON** — Dave Gamble and cJSON contributors; JSON parsing
+* **7-Zip LZMA SDK** — unpacker decompression
+* **miniz** — Rich Geldreich; cheat-file decompression
+* **SHA-256 (cheat_support)** — Brad Conte; hashing used by the cheat-file parser
+* **SHA-1** — Steve Reid (public domain); used by libNidResolver and by `third_party/sha1/sha1.hpp` in libhijacker's NID resolution and shellui
+
+---
+
+## ⚖️ License & Disclaimer
+
+This project is licensed under the **GNU General Public License v3.0**. Third-party components retain their respective licenses and notices.
+
+The **LiteHEN name and logo** are not covered by the GPL and may not be used to brand modified or forked versions as official — see `TRADEMARK.md`. Full attribution and project lineage are in `CREDITS.md`.
+
+LiteHEN is an unofficial homebrew project and is not affiliated with Sony Interactive Entertainment. Use it only on hardware you own and at your own risk. No warranty is provided.
