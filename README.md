@@ -8,6 +8,14 @@
 
 This project is a derivative work based on `aydencharles/onionHEN` and is fully compliant with the **GNU General Public License v3**.
 
+<p align="center">
+  <img src="assets/screenshots/menu.png" width="45%" alt="LiteHEN main menu"/>
+  <img src="assets/screenshots/saves-menu.png" width="45%" alt="Save manager — export / import"/>
+  <br/>
+  <img src="assets/screenshots/saves-game.png" width="45%" alt="Import save — select game"/>
+  <img src="assets/screenshots/saves-profile.png" width="45%" alt="Import save — destination profile"/>
+</p>
+
 ---
 
 ## 📦 Installation
