@@ -39,6 +39,7 @@ LiteHEN — Ial3x92                                          (this project)
 - **seregonwar** (PkgPathFinder, GPLv3) — FW 13.60 PKG-install ABI analysis (MetaInfo/PlayGoInfo, loaded-module lookup, retry order) used by LiteHEN's background PKG installer.
 - **Plugins vs. SPRX loader** — the **plugin system** is inherited from **etaHEN** (LightningMods); the **SPRX `.sprx` loader** is inherited from **onionHEN** (aydencharles, `libonion_sprx`). LiteHEN's own contribution on top is the toolbox plugin management/integration and the game-close no-unload KP fix (`sprx_plugin_manager.cpp`, `prx_overlay.cpp`).
 - **Toolbox XML (SceShellUI settings pages)** — imported from **etaHEN** (LightningMods) and re-adapted for LiteHEN, inherited here via onionHEN (`toolbox_xml.cpp`).
+- **"Unload LiteHEN" button** — the stack-teardown mechanism (`BREW_SHUTDOWN_STACK` / `ShutdownStack`, daemon-side) is inherited from **onionHEN**; LiteHEN adds the Toolbox button that exposes it (`onpress_misc.cpp`, `toolbox_xml.cpp`).
 
 Per-file copyright notices in the source headers are authoritative; this file
 is a summary. If a credit is missing or wrong, please open an issue — correct

@@ -193,7 +193,12 @@ static OnPressResult id_litehen_credits(OnPressContext &ctx) {
   return OnPressResult::EarlyReturn;
 }
 
-/* Smonta tutto lo stack userland di LiteHEN senza riavviare la console
+/* LiteHEN addition: exposes onionHEN's BREW_SHUTDOWN_STACK teardown as a
+ * toolbox button. The teardown mechanism itself (BREW_SHUTDOWN_STACK /
+ * ShutdownStack, daemon-side) is inherited from onionHEN; LiteHEN only adds
+ * this OnPress handler and the matching Toolbox XML button.
+ *
+ * Smonta tutto lo stack userland di LiteHEN senza riavviare la console
  * (BREW_SHUTDOWN_STACK -> cmd_shutdown_litehen_stack nel daemon "crit",
  * non "util": stessa distinzione di ForceKillPID/Remount/CopyFile). La
  * conferma OK/Annulla e' gia' stata data prima che il gestore parta.
