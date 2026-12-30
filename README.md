@@ -9,13 +9,10 @@
 This project is a derivative work based on `aydencharles/onionHEN` and is fully compliant with the **GNU General Public License v3**.
 
 <p align="center">
-  <img src="assets/screenshots/home-screen.png" width="45%" alt="LiteHEN apps on the PS5 home screen"/>
   <img src="assets/screenshots/menu.png" width="45%" alt="LiteHEN main menu"/>
-  <br/>
   <img src="assets/screenshots/pkg-payload.png" width="45%" alt="PKG & Payload menu"/>
-  <img src="assets/screenshots/system.png" width="45%" alt="System & hardware settings"/>
   <br/>
-  <img src="assets/screenshots/cheats.png" width="45%" alt="Cheats menu"/>
+  <img src="assets/screenshots/system.png" width="45%" alt="System & hardware settings"/>
   <img src="assets/screenshots/saves.png" width="45%" alt="Saves — export / import"/>
   <br/>
   <img src="assets/screenshots/saves-export.png" width="45%" alt="Export saves — game list"/>
@@ -26,6 +23,9 @@ This project is a derivative work based on `aydencharles/onionHEN` and is fully 
   <br/>
   <img src="assets/screenshots/saves-import-confirm.png" width="45%" alt="Import save — confirmation"/>
   <img src="assets/screenshots/saves-import.png" width="45%" alt="Import save — destination profile"/>
+  <br/>
+  <img src="assets/screenshots/cheats.png" width="45%" alt="Cheats menu"/>
+  <img src="assets/screenshots/unload.png" width="45%" alt="Unload LiteHEN confirmation"/>
 </p>
 
 ---
