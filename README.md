@@ -118,11 +118,12 @@ The structure of `toolbox_xml.cpp` has been streamlined to make the settings men
 
 LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 
-### Contributors
+### Authors
 * Ial3x92 — LiteHEN author and maintainer
 * aydencharles
 * kvnhrt
-* ItsJokerZz — ported the Hermes HBC semantic parser from nexHEN
+
+### Contributors
 * Sharks
 * Nino19
 * Piscariello
