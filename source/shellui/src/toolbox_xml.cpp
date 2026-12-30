@@ -823,6 +823,7 @@ void append_toolbox_about_group(ps5ui::Group& g) {
   g.label("id_credit_LiteHEN", "LiteHEN is a fork of OnionHEN", ps5ui::Style::Center)
    .label("id_credits_authors_hdr", "Authors", ps5ui::Style::Center)
    .label("id_credits_authors", "Ial3x92", ps5ui::Style::Center)
+   .label("id_credits_contrib_hdr", "Contributors", ps5ui::Style::Center)
    .label("id_credits_r1", "Aydencharles - Kvnhrt - LightningMods - SiSTR0 - EchoStretch", ps5ui::Style::Center)
    .label("id_credits_r2", "Sleirsgoevy - Itsplk - TeeKay87 - ArkSama - Drakmor - Astrelsky - Sharks", ps5ui::Style::Center)
    .label("id_credits_r3", "Buzzer-re - ItsJokerZz - John Törnblom - Nguyen Anh Quynh", ps5ui::Style::Center)
