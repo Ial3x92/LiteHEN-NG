@@ -716,6 +716,14 @@ int main(int argc, char const* argv[]) {
     return 0;
 
   const pid_t pid = getpid();
+
+  /* If the Toolbox is already active in this SceShellUI (its ready marker
+   * matches our PID), a previous instance already owns the hooks. Re-installing
+   * the detours would fail (targets already patched) and emit a false
+   * "Failed to install hook". Exit cleanly before touching anything. */
+  if (litehen_ready_matches_pid(LITEHEN_READY_TOOLBOX, pid))
+    return 0;
+
   AuthIdGuard auth(pid, set_ucred_to_ptrace());
 
   if (!resolve_native_symbols(pid))
