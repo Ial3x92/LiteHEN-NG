@@ -120,10 +120,8 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 
 ### Authors
 * Ial3x92 — LiteHEN author and maintainer
-* aydencharles
-* kvnhrt
 
-### Contributors
+### Testers
 * Sharks
 * Nino19
 * Piscariello
@@ -132,6 +130,7 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 * Fra90Leon
 
 ### Based on
+* **onionHEN** — aydencharles; the project LiteHEN is forked from (kvnhrt's onionHEN 0.0.12 build)
 * **etaHEN** — LightningMods and contributors; source base of this tree
 * **GoldHEN** — SiSTR0 and contributors; the PS4 all-in-one HEN this project takes after
 
@@ -140,7 +139,7 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 * **ps5-payload-manager** — itsplk; listen-socket rebind after Rest Mode (Unix IPC and TCP accept-fail self-heal) follows this project
 * **HEN-Cheats-Collection** — TeeKay87; the community cheat collection downloaded by the built-in cheat sync
 * **PHU Games Tools** — ArkSama; the in-game FPS counter follows PHU Games Tools skip-hook sampling (/dev/dce scanout and DMAP reads of libSceAgcDriver)
-* **nexHEN** — ItsJokerZz; the inject / Rest-Mode **settle gate** (shell-stability wait before injection) follows nexHEN's settle (`shell_settled()` / `entry_settle`); game-close behavior (`KillAppWithReason_Hook` in `prx_overlay.cpp`) was checked against nexHEN's `app_exit()`, which also does a bare kill with no SPRX unload step first
+* **nexHEN** — ItsJokerZz; the inject / Rest-Mode **settle gate** (shell-stability wait before injection) follows nexHEN's settle (`shell_settled()` / `entry_settle`); game-close behavior (`KillAppWithReason_Hook` in `prx_overlay.cpp`) was checked against nexHEN's `app_exit()`, which also does a bare kill with no SPRX unload step first; LiteHEN also imported its Hermes HBC semantic parser (`shellui/hbc/`, see Used or embedded below)
 * **ps5upload** — phantomptr (GPL-3.0-or-later); the Save manager export/import feature is LiteHEN's own idea, but its **save-resign** (ownership re-pointing) is **adapted from** ps5upload's `save_owner.c`
 * **garlic-worker** — earthonion (`git.etawen.dev/earthonion/garlic-worker`, GPL); runs the same save-ownership mechanism in production, cross-checked for LiteHEN's Save manager
 * **AniketosHEN** — AlexZero and Andriushka.exe (GPLv3); LiteHEN's ELF loader and ptrace path (`liblitehen_elfldr`: `elfldr.c`, `pt.c` register-restore) adapt techniques from it
