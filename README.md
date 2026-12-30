@@ -81,7 +81,7 @@ When there is more than one cheat or XML file for the same game and version, app
 
 > ⚠️ Requirement: use an **exFAT**-formatted USB drive and plug it into a PS5 port before you start.
 
-1. Open LiteHEN on the PS5 and go to **Import/Export Saves → Export**.
+1. Open LiteHEN on the PS5 and go to **Saves → Export**.
 2. Select the game to export.
 3. Wait for it to finish: an archive is created in the **root** of the drive — `PPSA12345.zip`.
 
@@ -90,7 +90,7 @@ When there is more than one cheat or XML file for the same game and version, app
 > ⚠️ Important: before importing, launch the game on the PS5 at least once and create a save.
 
 1. Put the save `.zip` in the root of the USB drive — `PPSA12345.zip`.
-2. Plug the USB into the PS5, open LiteHEN and go to **Import/Export Saves → Import**.
+2. Plug the USB into the PS5, open LiteHEN and go to **Saves → Import**.
 3. Select the game's code and confirm which account to import it to.
 4. On success it shows "Imported".
 
