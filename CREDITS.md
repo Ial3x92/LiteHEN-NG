@@ -49,3 +49,6 @@ attribution matters and will be fixed.
 LiteHEN is licensed under the GPLv3. You may use, study, modify and
 redistribute it under the terms of that license. See `LICENSE` for the full
 text and `TRADEMARK.md` for notes on the LiteHEN name and logo.
+
+The LiteHEN logo (`assets/logo.png`) is an original work by Ial3x92 (© 2026
+Ial3x92, all rights reserved) and is not covered by the GPLv3.

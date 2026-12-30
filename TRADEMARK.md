@@ -4,7 +4,10 @@ The **source code** of LiteHEN is licensed under the GPLv3: you are free to use,
 study, modify and redistribute it under that license.
 
 The **name "LiteHEN"** and the **LiteHEN logo** are **not** licensed under the
-GPL. They identify the official project maintained by Ial3x92.
+GPL. They identify the official project maintained by Ial3x92. The **LiteHEN
+logo** (`assets/logo.png`) is an original work created by Ial3x92 — © 2026
+Ial3x92, all rights reserved — and may not be reused to name, brand or promote
+modified or forked versions.
 
 As permitted by **GPLv3 section 7**, the following additional terms apply to
 this project and to any work that conveys modified versions of it:
