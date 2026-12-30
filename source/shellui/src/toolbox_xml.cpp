@@ -609,6 +609,10 @@ void generate_cheats_xml(std::string& new_xml, std::string& not_open_tid,
   /* Riga vuota: stacca il pulsante dall'ultimo trucco. */
   page.label("id_cheats_spacer", "\u00A0", ps5ui::Style::Center);
 
+  /* LiteHEN addition (original, not inherited from upstream): per-game cheat
+   * controls at the bottom of the cheat page -- "Update cheats" re-downloads the
+   * files for this game and version, "Delete cheats for this game" removes them
+   * (with confirmation). */
   /* In fondo alla lista: riscarica i file di questo gioco e versione. */
   page.button("id_cheats_get_game", toolbox_i18n::tr("cheats.game.refresh"),
               toolbox_i18n::tr("cheats.game.refresh.sub"), std::nullopt,

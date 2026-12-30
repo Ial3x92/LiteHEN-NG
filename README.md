@@ -15,10 +15,14 @@ This project is a derivative work based on `aydencharles/onionHEN` and is fully 
   <br/>
   <img src="assets/screenshots/system.png" width="30%" alt="System & hardware settings"/>
   <img src="assets/screenshots/saves.png" width="30%" alt="Saves — export / import"/>
-  <img src="assets/screenshots/saves-export.png" width="30%" alt="Export saves — game list"/>
+  <img src="assets/screenshots/cheats.png" width="30%" alt="Cheats menu"/>
   <br/>
+  <img src="assets/screenshots/saves-export.png" width="30%" alt="Export saves — game list"/>
   <img src="assets/screenshots/saves-export-confirm.png" width="30%" alt="Export save — confirmation"/>
   <img src="assets/screenshots/saves-export-done.png" width="30%" alt="Export save — done"/>
+  <br/>
+  <img src="assets/screenshots/saves-import-list.png" width="30%" alt="Import saves — USB archive list"/>
+  <img src="assets/screenshots/saves-import-confirm.png" width="30%" alt="Import save — confirmation"/>
   <img src="assets/screenshots/saves-import.png" width="30%" alt="Import save — destination profile"/>
 </p>
 
@@ -36,7 +40,7 @@ LiteHEN ships as a PS5 ELF payload. **Supported firmware: up to 14.42.** On a co
 
 LiteHEN injects a toolbox into the PS5 system UI (SceShellUI) that provides:
 
-* **Cheats** — apply and manage in-game cheats, with sync of the community cheat collection; an in-game button combo opens the cheat menu (default Share; configurable: Off, R3+L3, L2+△, Long Options, Long Share, Share).
+* **Cheats** — apply and manage in-game cheats, with sync of the community cheat collection; an in-game button combo opens the cheat menu (default Share; configurable: Off, R3+L3, L2+△, Long Options, Long Share, Share). LiteHEN's own per-game cheat-page controls let you update (re-download) or delete this game's cheat files.
 * **PKG installer** — install packages directly from the toolbox.
 * **User payload injection** — send ELF payloads from the toolbox (merged into the PKG menu).
 * **SPRX plugin loader** — load `.sprx` plugins into the system.
