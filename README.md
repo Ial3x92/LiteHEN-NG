@@ -122,7 +122,6 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 * Ial3x92 — LiteHEN author and maintainer
 
 ### Testers
-* Sharks
 * Nino19
 * Piscariello
 * Redfox
@@ -137,6 +136,7 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 ### Referenced
 * **kstuff-lite** — EchoStretch, sleirsgoevy, Drakmor and contributors; Rest Mode Toolbox recovery follows its SceSysCore NOTE_EXEC watch for NPXS40087 and wait for libSceNpTrophy.sprx / libSceNpTrophy2.sprx
 * **ps5-payload-manager** — itsplk; listen-socket rebind after Rest Mode (Unix IPC and TCP accept-fail self-heal) follows this project
+* **RunPayload** — Sharks (SHARKSIT); web-based PS5 ELF payload bundler that embeds several ELFs into one launcher sent to the `9021` loader, used to integrate payloads into LiteHEN
 * **HEN-Cheats-Collection** — TeeKay87; the community cheat collection downloaded by the built-in cheat sync
 * **PHU Games Tools** — ArkSama; the in-game FPS counter follows PHU Games Tools skip-hook sampling (/dev/dce scanout and DMAP reads of libSceAgcDriver)
 * **nexHEN** — ItsJokerZz; the inject / Rest-Mode **settle gate** (shell-stability wait before injection) follows nexHEN's settle (`shell_settled()` / `entry_settle`); game-close behavior (`KillAppWithReason_Hook` in `prx_overlay.cpp`) was checked against nexHEN's `app_exit()`, which also does a bare kill with no SPRX unload step first; LiteHEN also imported its Hermes HBC semantic parser (`shellui/hbc/`, see Used or embedded below)
