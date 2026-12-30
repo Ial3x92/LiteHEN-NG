@@ -10,10 +10,12 @@ This project is a derivative work based on `aydencharles/onionHEN` and is fully 
 
 <p align="center">
   <img src="assets/screenshots/menu.png" width="45%" alt="LiteHEN main menu"/>
-  <img src="assets/screenshots/saves-menu.png" width="45%" alt="Save manager — export / import"/>
+  <img src="assets/screenshots/pkg-payload.png" width="45%" alt="PKG & Payload menu"/>
   <br/>
-  <img src="assets/screenshots/saves-game.png" width="45%" alt="Import save — select game"/>
-  <img src="assets/screenshots/saves-profile.png" width="45%" alt="Import save — destination profile"/>
+  <img src="assets/screenshots/system.png" width="45%" alt="System & hardware settings"/>
+  <img src="assets/screenshots/saves.png" width="45%" alt="Saves — export / import"/>
+  <br/>
+  <img src="assets/screenshots/saves-export.png" width="45%" alt="Export saves — game list"/>
 </p>
 
 ---
