@@ -119,6 +119,7 @@ The structure of `toolbox_xml.cpp` has been streamlined to make the settings men
 LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 
 ### Contributors
+* Ial3x92 — LiteHEN author and maintainer
 * aydencharles
 * kvnhrt
 * ItsJokerZz — ported the Hermes HBC semantic parser from nexHEN
@@ -129,13 +130,14 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 * Piscariello
 * Redfox
 * Skynet
+* Fra90Leon
 
 ### Based on
 * **etaHEN** — LightningMods and contributors; source base of this tree
 * **GoldHEN** — SiSTR0 and contributors; the PS4 all-in-one HEN this project takes after
 
 ### Referenced
-* **kstuff-lite** — EchoStretch, sleirsgoevy and contributors; Rest Mode Toolbox recovery follows its SceSysCore NOTE_EXEC watch for NPXS40087 and wait for libSceNpTrophy.sprx / libSceNpTrophy2.sprx
+* **kstuff-lite** — EchoStretch, sleirsgoevy, Drakmor and contributors; Rest Mode Toolbox recovery follows its SceSysCore NOTE_EXEC watch for NPXS40087 and wait for libSceNpTrophy.sprx / libSceNpTrophy2.sprx
 * **ps5-payload-manager** — itsplk; listen-socket rebind after Rest Mode (Unix IPC and TCP accept-fail self-heal) follows this project
 * **HEN-Cheats-Collection** — TeeKay87; the community cheat collection downloaded by the built-in cheat sync
 * **PHU Games Tools** — ArkSama; the in-game FPS counter follows PHU Games Tools skip-hook sampling (/dev/dce scanout and DMAP reads of libSceAgcDriver)
@@ -150,7 +152,7 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 * **PS5 Payload SDK** — John Törnblom; Prospero toolchain and headers, and the vendored `pt.c`/`elfldr.c` ptrace/ELF-loading code this project builds its SPRX loader and injection on
 * **elfldr** — John Törnblom; first-hop loader on port 9021; not shipped in the payload
 * **libNidResolver** — part of the OnionHEN codebase this project derives from (upstream classifies it as its own, not third-party); resolves kernel/libkernel function names such as `sceKernelStopUnloadModule` by NID (symbol ID); SHA-1 core by Steve Reid (public domain), GPLv2, see `source/libNidResolver/LICENSE`
-* **kstuff-lite** — EchoStretch, sleirsgoevy, and contributors; optional kstuff.elf
+* **kstuff-lite** — EchoStretch, sleirsgoevy, Drakmor, and contributors; optional kstuff.elf
 * **Hermes HBC semantic parser** (`hermes_image.cpp`/`.hpp`) — originally etaHEN/LightningMods, ported via nexHEN's `shellui/hbc/` by ItsJokerZz; parses and patches the HomeUI's Hermes bytecode bundle
 * **libhijacker** — astrelsky; process hijack and kernel R/W
 * **NineS** — buzzer-re; ShellUI injection
