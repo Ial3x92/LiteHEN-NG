@@ -9,13 +9,17 @@
 This project is a derivative work based on `aydencharles/onionHEN` and is fully compliant with the **GNU General Public License v3**.
 
 <p align="center">
-  <img src="assets/screenshots/menu.png" width="45%" alt="LiteHEN main menu"/>
-  <img src="assets/screenshots/pkg-payload.png" width="45%" alt="PKG & Payload menu"/>
+  <img src="assets/screenshots/home-screen.png" width="30%" alt="LiteHEN apps on the PS5 home screen"/>
+  <img src="assets/screenshots/menu.png" width="30%" alt="LiteHEN main menu"/>
+  <img src="assets/screenshots/pkg-payload.png" width="30%" alt="PKG & Payload menu"/>
   <br/>
-  <img src="assets/screenshots/system.png" width="45%" alt="System & hardware settings"/>
-  <img src="assets/screenshots/saves.png" width="45%" alt="Saves — export / import"/>
+  <img src="assets/screenshots/system.png" width="30%" alt="System & hardware settings"/>
+  <img src="assets/screenshots/saves.png" width="30%" alt="Saves — export / import"/>
+  <img src="assets/screenshots/saves-export.png" width="30%" alt="Export saves — game list"/>
   <br/>
-  <img src="assets/screenshots/saves-export.png" width="45%" alt="Export saves — game list"/>
+  <img src="assets/screenshots/saves-export-confirm.png" width="30%" alt="Export save — confirmation"/>
+  <img src="assets/screenshots/saves-export-done.png" width="30%" alt="Export save — done"/>
+  <img src="assets/screenshots/saves-import.png" width="30%" alt="Import save — destination profile"/>
 </p>
 
 ---

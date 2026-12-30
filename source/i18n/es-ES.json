@@ -265,6 +265,7 @@
     "payload.auto.sub": "Elegir los .elf de payloads/ que arrancan con LiteHEN",
     "payload.start_stop_fmt": "Iniciar/detener %s (ruta: %s) (%s)",
     "payload.autostart_fmt": "Activar/desactivar el arranque automático de %s (%s)",
+    "payload.empty": "No se encontraron payloads en /data/LiteHEN/payloads",
     "cheats.none": "Trucos LiteHEN - no hay ningún juego abierto",
     "cheats.none.hint": "Inicie primero un juego y luego abra el menú de trucos",
     "cheats.missing": "No hay trucos para este juego/versión (coloque los archivos en /data/LiteHEN/cheats/)",

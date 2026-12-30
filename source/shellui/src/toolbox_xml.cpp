@@ -297,6 +297,10 @@ void generate_payload_xml(std::string& xml_buffer, bool list_page) {
     closedir(dir);
   }
 
+  if (toggle_switch_id == 1)
+    page.button("id_payload_empty", toolbox_i18n::tr("payload.empty"),
+                std::nullopt, "");
+
   xml_buffer = page.build();
 }
 

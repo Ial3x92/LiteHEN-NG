@@ -265,6 +265,7 @@
     "payload.auto.sub": ".elf-Dateien in payloads/ festlegen, die mit LiteHEN starten",
     "payload.start_stop_fmt": "%s starten/stoppen (Pfad: %s) (%s)",
     "payload.autostart_fmt": "Autostart von %s ein-/ausschalten (%s)",
+    "payload.empty": "Keine Payloads in /data/LiteHEN/payloads gefunden",
     "cheats.none": "LiteHEN-Cheats – kein Spiel geöffnet",
     "cheats.none.hint": "Zuerst ein Spiel starten, dann das Cheat-Menü öffnen",
     "cheats.missing": "Keine Cheats für dieses Spiel/diese Version (Dateien unter /data/LiteHEN/cheats/ ablegen)",

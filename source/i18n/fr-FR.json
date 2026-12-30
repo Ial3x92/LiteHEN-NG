@@ -265,6 +265,7 @@
     "payload.auto.sub": "Choisir les fichiers .elf de payloads/ à lancer avec LiteHEN",
     "payload.start_stop_fmt": "Démarrer/arrêter %s (chemin : %s) (%s)",
     "payload.autostart_fmt": "Activer/désactiver le démarrage automatique de %s (%s)",
+    "payload.empty": "Aucun payload trouvé dans /data/LiteHEN/payloads",
     "cheats.none": "Codes de triche LiteHEN - aucun jeu n’est ouvert",
     "cheats.none.hint": "Lancez d’abord un jeu, puis ouvrez le menu des codes de triche",
     "cheats.missing": "Aucun code de triche pour ce jeu/cette version (placez les fichiers dans /data/LiteHEN/cheats/)",

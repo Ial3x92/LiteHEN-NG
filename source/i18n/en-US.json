@@ -265,6 +265,7 @@
     "payload.auto.sub": "Configure .elf files in payloads/ to start with LiteHEN",
     "payload.start_stop_fmt": "Start/stop %s (path: %s) (%s)",
     "payload.autostart_fmt": "Enable/disable %s auto-start (%s)",
+    "payload.empty": "No payloads found in /data/LiteHEN/payloads",
     "cheats.none": "LiteHEN Cheats - no game is open",
     "cheats.none.hint": "Launch a game first, then open the cheats menu",
     "cheats.missing": "No cheats for this game/version (place files under /data/LiteHEN/cheats/)",
