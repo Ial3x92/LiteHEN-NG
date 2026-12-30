@@ -123,6 +123,13 @@ LiteHEN exists because of the PS5 homebrew and reverse-engineering community.
 * kvnhrt
 * ItsJokerZz — ported the Hermes HBC semantic parser from nexHEN
 
+### Testers
+* Sharks
+* Nino19
+* Piscariello
+* Redfox
+* Skynet
+
 ### Based on
 * **etaHEN** — LightningMods and contributors; source base of this tree
 * **GoldHEN** — SiSTR0 and contributors; the PS4 all-in-one HEN this project takes after
