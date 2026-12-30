@@ -15,8 +15,8 @@ This project is a derivative work based on `aydencharles/onionHEN` and is fully 
   <img src="assets/screenshots/pkg-payload.png" width="45%" alt="PKG & Payload menu"/>
   <img src="assets/screenshots/system.png" width="45%" alt="System & hardware settings"/>
   <br/>
-  <img src="assets/screenshots/saves.png" width="45%" alt="Saves — export / import"/>
   <img src="assets/screenshots/cheats.png" width="45%" alt="Cheats menu"/>
+  <img src="assets/screenshots/saves.png" width="45%" alt="Saves — export / import"/>
   <br/>
   <img src="assets/screenshots/saves-export.png" width="45%" alt="Export saves — game list"/>
   <img src="assets/screenshots/saves-export-confirm.png" width="45%" alt="Export save — confirmation"/>
