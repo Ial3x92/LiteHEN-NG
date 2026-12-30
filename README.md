@@ -9,23 +9,23 @@
 This project is a derivative work based on `aydencharles/onionHEN` and is fully compliant with the **GNU General Public License v3**.
 
 <p align="center">
-  <img src="assets/screenshots/menu.png" width="45%" alt="LiteHEN main menu"/>
-  <img src="assets/screenshots/pkg-payload.png" width="45%" alt="PKG & Payload menu"/>
+  <img src="assets/screenshots/menu-en.png" width="45%" alt="LiteHEN main menu"/>
+  <img src="assets/screenshots/pkg-payload-en.png" width="45%" alt="PKG & Payload menu"/>
   <br/>
-  <img src="assets/screenshots/system.png" width="45%" alt="System & hardware settings"/>
-  <img src="assets/screenshots/saves.png" width="45%" alt="Saves — export / import"/>
+  <img src="assets/screenshots/system-en.png" width="45%" alt="System & hardware settings"/>
+  <img src="assets/screenshots/saves-en.png" width="45%" alt="Saves — export / import"/>
   <br/>
-  <img src="assets/screenshots/saves-export.png" width="45%" alt="Export saves — game list"/>
-  <img src="assets/screenshots/saves-export-confirm.png" width="45%" alt="Export save — confirmation"/>
+  <img src="assets/screenshots/saves-export-en.png" width="45%" alt="Export saves — game list"/>
+  <img src="assets/screenshots/saves-export-confirm-en.png" width="45%" alt="Export save — confirmation"/>
   <br/>
-  <img src="assets/screenshots/saves-export-done.png" width="45%" alt="Export save — done"/>
-  <img src="assets/screenshots/saves-import-list.png" width="45%" alt="Import saves — USB archive list"/>
+  <img src="assets/screenshots/saves-export-done-en.png" width="45%" alt="Export save — done"/>
+  <img src="assets/screenshots/saves-import-list-en.png" width="45%" alt="Import saves — USB archive list"/>
   <br/>
-  <img src="assets/screenshots/saves-import-confirm.png" width="45%" alt="Import save — confirmation"/>
-  <img src="assets/screenshots/saves-import.png" width="45%" alt="Import save — destination profile"/>
+  <img src="assets/screenshots/saves-import-confirm-en.png" width="45%" alt="Import save — confirmation"/>
+  <img src="assets/screenshots/saves-import-en.png" width="45%" alt="Import save — destination profile"/>
   <br/>
-  <img src="assets/screenshots/cheats.png" width="45%" alt="Cheats menu"/>
-  <img src="assets/screenshots/unload.png" width="45%" alt="Unload LiteHEN confirmation"/>
+  <img src="assets/screenshots/cheats-en.png" width="45%" alt="Cheats menu"/>
+  <img src="assets/screenshots/unload-en.png" width="45%" alt="Unload LiteHEN confirmation"/>
 </p>
 
 ---
