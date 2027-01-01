@@ -4,6 +4,12 @@
 
 # LiteHEN
 
+<p align="center">
+  <a href="https://github.com/Ial3x92/LiteHEN-NG/releases/latest"><img src="https://img.shields.io/github/downloads/Ial3x92/LiteHEN-NG/total?label=downloads&color=brightgreen" alt="Total downloads"/></a>
+  <a href="https://github.com/Ial3x92/LiteHEN-NG/releases/latest"><img src="https://img.shields.io/github/v/release/Ial3x92/LiteHEN-NG?label=latest&color=blue" alt="Latest release"/></a>
+  <img src="https://img.shields.io/github/license/Ial3x92/LiteHEN-NG?color=orange" alt="License"/>
+</p>
+
 **LiteHEN** is a streamlined, lightweight modification of OnionHEN, designed for users who want a cleaner experience without unnecessary clutter.
 
 This project is a derivative work based on `aydencharles/onionHEN` and is fully compliant with the **GNU General Public License v3**.
