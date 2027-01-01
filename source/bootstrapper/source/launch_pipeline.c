@@ -187,7 +187,12 @@ int bootstrap_launch_services(uint32_t firmware_version, bool kstuff_autoload) {
   };
   LOG_DEBUG("payload loader port: %u", context.loader_port);
   LOG_DEBUG("launching embedded ELFs (serialized)");
-  sleep(3);
+  /* No artificial pre-launch wait: inject as early as possible so the window in
+   * which the user can scroll before the toolbox is hooked is minimal. Ordering
+   * is already enforced by the per-service ready-waits (launch_util waits for
+   * LITEHEN_READY_UTIL, launch_daemon for LITEHEN_READY_DAEMON) and by the
+   * sprx-ready gate in cmd_enable_toolbox, so dropping the sleep does not risk a
+   * not-ready inject. */
 
   prepare_service_markers();
   if (!launch_util(&context))

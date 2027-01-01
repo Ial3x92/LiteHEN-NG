@@ -53,7 +53,11 @@ int main(void) {
 
   LOG_DEBUG("[BOOT 4/7] write_assets...");
   LOG_DEBUG("Writing embedded assets ...");
-  bootstrap_notify_starting(bootstrap_assets_write());
+  /* Startup ("Benvenuti") notification removed on purpose: it sat on screen for
+   * ~5s before inject and invited the user to scroll, which races the mono hook
+   * install and crashes SceShellUI. Keep writing the embedded assets; only the
+   * later "Toolbox online" toast remains. */
+  (void)bootstrap_assets_write();
   LOG_DEBUG("   Written!");
 
   bootstrap_filesystem_disable_updates();

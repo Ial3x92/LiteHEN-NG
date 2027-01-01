@@ -40,6 +40,15 @@ FILENAME_IDS = {
     "de-DE.json": ("de", False),
     "it-IT.json": ("it", False),
     "es-ES.json": ("es", False),
+    "pt-BR.json": ("pt-BR", False),
+    "ru-RU.json": ("ru", False),
+    "pl-PL.json": ("pl", False),
+    "ja-JP.json": ("ja", False),
+    "ko-KR.json": ("ko", False),
+    "zh-CN.json": ("zh-Hans", False),
+    "zh-TW.json": ("zh-Hant", False),
+    "th-TH.json": ("th", False),
+    "ar-SA.json": ("ar", False),
 }
 
 

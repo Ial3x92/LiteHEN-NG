@@ -292,6 +292,11 @@ int main() {
 
   const litehen::Settings boot_settings = g_settings.snapshot();
 
+  /* Delay the welcome toast ~1s: otherwise it fires together with the prx's
+   * home-reload refresh and the two overlap on screen. Let the refresh settle
+   * first, then show the notification. */
+  sleep(1);
+
   const std::string welcome_toast_json = litehen::daemon::make_welcome_toast_json(
       debug_settings_route.toolbox_uri(
           litehen::debug_settings_route::UriKind::Simple));

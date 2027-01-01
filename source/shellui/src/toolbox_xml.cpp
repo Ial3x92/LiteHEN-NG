@@ -794,7 +794,16 @@ void append_toolbox_system_group(ps5ui::Group& g) {
            .item("id_ui_lang_fr", toolbox_i18n::tr("lang.fr"), "6")
            .item("id_ui_lang_de", toolbox_i18n::tr("lang.de"), "7")
            .item("id_ui_lang_it", toolbox_i18n::tr("lang.it"), "11")
-           .item("id_ui_lang_es", toolbox_i18n::tr("lang.es"), "9");
+           .item("id_ui_lang_es", toolbox_i18n::tr("lang.es"), "9")
+           .item("id_ui_lang_pt_br", toolbox_i18n::tr("lang.pt_br"), "10")
+           .item("id_ui_lang_ru", toolbox_i18n::tr("lang.ru"), "12")
+           .item("id_ui_lang_pl", toolbox_i18n::tr("lang.pl"), "13")
+           .item("id_ui_lang_ja", toolbox_i18n::tr("lang.ja"), "5")
+           .item("id_ui_lang_ko", toolbox_i18n::tr("lang.ko"), "8")
+           .item("id_ui_lang_zh", toolbox_i18n::tr("lang.zh"), "1")
+           .item("id_ui_lang_zh_hant", toolbox_i18n::tr("lang.zh_hant"), "4")
+           .item("id_ui_lang_th", toolbox_i18n::tr("lang.th"), "14")
+           .item("id_ui_lang_ar", toolbox_i18n::tr("lang.ar"), "3");
      },
      std::nullopt, toolbox_val("id_ui_lang", "0")) 
   .list("id_cheats_shortcut", toolbox_i18n::tr("sc.cheats"),
@@ -838,7 +847,7 @@ void append_toolbox_about_group(ps5ui::Group& g) {
 
 void append_toolbox_saves_group(ps5ui::Group& g) {
   g.link("id_saves_export", toolbox_i18n::tr("saves.export.link"),
-         "saves_export.xml", std::nullopt)
+         "saves_export.xml", toolbox_i18n::tr("saves.export.link_sub"))
    .link("id_saves_import", toolbox_i18n::tr("saves.import.link"),
          "saves_import.xml", toolbox_i18n::tr("saves.import.link_sub"));
 }

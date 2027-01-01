@@ -334,6 +334,24 @@ void toolbox_on_resume() {
 }
 
 bool cmd_enable_toolbox() {
+  /* Gate the launch path with the SAME sprx readiness check the recovery path
+   * uses: injecting before SceShellUI's userland (libSceNpTrophy) is mapped
+   * crashed a freshly-(re)started shell (SIGILL "privileged instruction fault",
+   * the "system software error" popup) a few seconds after an otherwise clean
+   * inject. The wait is reactive: a shell already mapped passes in one poll (no
+   * boot delay); a shell still coming up waits for the sprx instead of crashing;
+   * a newer exec (gen change) or a dead pid aborts the wait and hands off to the
+   * recovery worker. */
+  const pid_t launch_pid = toolbox_live_pid();
+  if (launch_pid > 1 &&
+      !toolbox_wait_shellui_sprx(launch_pid,
+                                 g_rest_gen.load(std::memory_order_acquire))) {
+    LOG_DEBUG("rest: launch shell pid=%d not ready (sprx); hand off to retry "
+              "worker",
+              static_cast<int>(launch_pid));
+    start_rest_inject(toolbox_live_pid());
+    return false;
+  }
   if (toolbox_inject_immediate())
     return true;
   /*
