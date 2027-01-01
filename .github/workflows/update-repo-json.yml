@@ -46,7 +46,7 @@ jobs:
                 "name": "LiteHEN",
                 "filename": "LiteHEN.elf",
                 "url": "$ELF_URL",
-                "description": "Lightweight PS5 Homebrew ENabler and toolbox (based on OnionHEN). Cheats, save export/import with resign, built-in plugins (Kstuff, FTP, ShadowMount+), in-game overlay. 14 languages.",
+                "description": "Lightweight PS5 Homebrew ENabler and toolbox (based on OnionHEN). Cheats, save export/import with resign, plugin, sprx, in-game overlay. 14 languages.",
                 "version": "$TAG",
                 "last_update": "$DATE",
                 "category": "HEN",
