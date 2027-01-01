@@ -1,0 +1,66 @@
+name: Update repo.json
+
+# Regenerates repo.json (payload-manager manifest) and attaches it to the
+# release whenever a release is published or edited. Does NOT build anything.
+on:
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate and upload repo.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # Find the first .elf asset of this release
+          ELF_URL=$(gh api "repos/$REPO/releases/tags/$TAG" \
+            --jq '.assets[] | select(.name | endswith(".elf")) | .browser_download_url' | head -1)
+          if [ -z "$ELF_URL" ]; then
+            echo "No .elf asset on release $TAG, nothing to do."
+            exit 0
+          fi
+          ELF_NAME=$(basename "$ELF_URL")
+
+          # Download it and compute the checksum
+          curl -sSL "$ELF_URL" -o "$ELF_NAME"
+          SHA=$(sha256sum "$ELF_NAME" | cut -d' ' -f1)
+          DATE=$(date -u +%Y-%m-%d)
+
+          # Write the manifest (version/url/checksum filled from the release)
+          cat > repo.json <<EOF
+          {
+            "name": "LiteHEN-NG",
+            "icons_url": "https://raw.githubusercontent.com/$REPO/main/icons.json",
+            "payloads": [
+              {
+                "id": "litehen",
+                "name": "LiteHEN",
+                "filename": "LiteHEN.elf",
+                "url": "$ELF_URL",
+                "description": "Lightweight PS5 Homebrew ENabler and toolbox (based on OnionHEN). Cheats, save export/import with resign, built-in plugins (Kstuff, FTP, ShadowMount+), in-game overlay. 14 languages.",
+                "version": "$TAG",
+                "last_update": "$DATE",
+                "category": "HEN",
+                "checksum": "$SHA",
+                "author": "Ial3x92",
+                "icon_key": "litehen",
+                "details_url": "https://raw.githubusercontent.com/$REPO/main/README.md",
+                "source": "https://github.com/$REPO/releases"
+              }
+            ]
+          }
+          EOF
+
+          # Sanity check it is valid JSON, then upload (replace if present)
+          python3 -c "import json; json.load(open('repo.json'))"
+          gh release upload "$TAG" repo.json --clobber
+          echo "repo.json uploaded to release $TAG (checksum $SHA)"
